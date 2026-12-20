@@ -7,7 +7,7 @@
 <meta name="ploc:icon" content="peak-drinking">
 <meta name="description" content="Vins en stock classés par urgence : fin de garde saisie dans PLOC, sinon estimée selon le millésime et le type de vin (durées réglables).">
 <meta name="author" content="Bakerson1">
-<meta name="ploc:version" content="1.0.0">
+<meta name="ploc:version" content="1.0.1">
 <meta name="ploc:category" content="cellar">
 <meta name="ploc:permissions" content="read">
 <title>À boire en priorité</title>
@@ -101,6 +101,13 @@
         </details>
     </div>
     <p class="small muted" id="footer"></p>
+
+    <h2>Diagnostic</h2>
+    <div class="card">
+        <p class="small muted">Pour vérifier d'où viennent les gardes : copie les données brutes des vins dont l'échéance est estimée.</p>
+        <button class="secondary" id="diag">Copier le diagnostic</button>
+        <pre id="diagOut" class="small" style="white-space: pre-wrap; word-break: break-word; max-height: 300px; overflow: auto;" hidden></pre>
+    </div>
 
 <script>
 (() => {
@@ -225,7 +232,7 @@
             const buy = lastBuy.get(w.id) || {};
             return {
                 id: w.id, name: w.name || "(sans nom)", cuvee: w.cuvee || "", vintage: w.vintage, bottles: w.bottles || 0,
-                apogee: w.apogee, drinkPeriod: w.drinkPeriod,
+                apogee: w.apogee, drinkPeriod: w.drinkPeriod, observintoire: w.observintoire,
                 color: colors.get(w.colorId) || "", appellation: appellations.get(w.appellationId) || "",
                 region: regions.get(w.regionId) || "", classification: classifications.get(w.classificationId) || "",
                 unitValue: (w.estimatePrice > 0 ? w.estimatePrice : (buy.unitPrice > 0 ? buy.unitPrice : 0)),
@@ -339,6 +346,31 @@
 
     function render() { renderKpis(); renderList(); }
 
+    // Données brutes (garde et fiche Observintoire) des vins estimés, pour comprendre pourquoi la garde PLOC n'est pas lue.
+    function safeJson(v, max) {
+        let t;
+        try { t = JSON.stringify(v); } catch (e) { t = String(v); }
+        if (t === undefined) t = "undefined";
+        return t.length > max ? t.slice(0, max) + "…" : t;
+    }
+
+    async function diagnostic() {
+        const sel = rows.filter(r => r.source !== "fiche").slice(0, 15);
+        const lines = [`Diagnostic À boire en priorité 1.0.1 · ${rows.length} vins · ${sel.length} estimés affichés`];
+        sel.forEach(r => {
+            lines.push("---", `${r.name} ${r.vintage || ""} (${r.source})`,
+                "apogee: " + safeJson(r.apogee, 200), "drinkPeriod: " + safeJson(r.drinkPeriod, 200),
+                "observintoire (" + typeof r.observintoire + "): " + safeJson(r.observintoire, 1500));
+        });
+        const text = lines.join("\n");
+        $("diagOut").textContent = text;
+        $("diagOut").hidden = false;
+        if (!isDemo) {
+            await sdk.clipboard.copy(text);
+            await sdk.dialog.toast("Diagnostic copié");
+        }
+    }
+
     function renderRules() {
         const box = $("rules");
         box.textContent = "";
@@ -373,6 +405,7 @@
         $("more").addEventListener("click", () => { shown += PAGE_SIZE; renderList(); });
         $("saveRules").addEventListener("click", () => saveRules(false));
         $("resetRules").addEventListener("click", () => saveRules(true));
+        $("diag").addEventListener("click", () => diagnostic().catch(e => { $("diagOut").hidden = false; $("diagOut").textContent = "Erreur : " + e.message; }));
 
         if (typeof sdk === "undefined") {
             isDemo = true;
