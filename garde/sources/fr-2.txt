@@ -1,0 +1,172 @@
+# ---------- Champagne ----------
+Champagne|FR|Champagne|E 1-6;Ro 0-3|Champagne brut,Champagne non millésimé
+Champagne millésimé|FR|Champagne|E 5-20|
+Coteaux Champenois|FR|Champagne|R 2-8;B 2-8|
+Rosé des Riceys|FR|Champagne|Ro 2-8|
+# ---------- Alsace ----------
+Alsace|FR|Alsace|R 1-5;B 1-6;Ro 0-2|Vin d'Alsace,Alsace Riesling,Alsace Gewurztraminer,Alsace Pinot Gris,Alsace Sylvaner,Alsace Pinot Blanc,Alsace Muscat,Alsace Pinot Noir,Edelzwicker
+Alsace Grand Cru|FR|Alsace|B 4-15|
+Alsace Vendanges Tardives|FR|Alsace|L 5-25|Vendanges Tardives
+Alsace Sélection de Grains Nobles|FR|Alsace|L 8-40|Sélection de Grains Nobles,SGN
+Crémant d'Alsace|FR|Alsace|E 1-5|
+# ---------- Loire ----------
+Muscadet|FR|Loire|B 0-3|
+Muscadet Sèvre et Maine|FR|Loire|B 1-6|Muscadet Sèvre-et-Maine sur lie
+Muscadet Coteaux de la Loire|FR|Loire|B 0-4|
+Muscadet Côtes de Grandlieu|FR|Loire|B 0-4|
+Gros Plant du Pays Nantais|FR|Loire|B 0-2|Gros Plant
+Fiefs Vendéens|FR|Loire|R 1-4;B 0-3;Ro 0-2|
+Anjou|FR|Loire|R 1-5;B 1-6;Ro 0-2|
+Anjou Villages|FR|Loire|R 3-10|
+Anjou Villages Brissac|FR|Loire|R 3-10|
+Anjou Gamay|FR|Loire|R 0-3|
+Rosé d'Anjou|FR|Loire|Ro 0-2|
+Cabernet d'Anjou|FR|Loire|Ro 0-3|
+Rosé de Loire|FR|Loire|Ro 0-2|
+Crémant de Loire|FR|Loire|E 1-5|
+Saumur|FR|Loire|R 2-8;B 1-6;E 1-4|Saumur Mousseux,Saumur brut
+Saumur-Champigny|FR|Loire|R 2-10|
+Saumur Puy-Notre-Dame|FR|Loire|R 3-10|
+Savennières|FR|Loire|B 4-20|Savennières Roche aux Moines,Coulée de Serrant
+Coteaux du Layon|FR|Loire|L 4-20|
+Quarts de Chaume|FR|Loire|L 6-30|
+Bonnezeaux|FR|Loire|L 6-30|
+Coteaux de l'Aubance|FR|Loire|L 4-15|
+Coteaux de Saumur|FR|Loire|L 4-15|
+Chaume|FR|Loire|L 5-20|
+Touraine|FR|Loire|R 1-5;B 1-4;Ro 0-2;E 1-4|
+Touraine Amboise|FR|Loire|R 2-6;B 1-5|
+Touraine Azay-le-Rideau|FR|Loire|B 1-5;Ro 0-2|
+Touraine Chenonceaux|FR|Loire|R 2-8;B 1-6|
+Touraine Mesland|FR|Loire|R 1-5;B 1-4|
+Touraine Oisly|FR|Loire|B 1-5|
+Chinon|FR|Loire|R 3-12;B 2-8;Ro 0-2|
+Bourgueil|FR|Loire|R 3-12;Ro 0-2|
+Saint-Nicolas-de-Bourgueil|FR|Loire|R 2-10;Ro 0-2|
+Vouvray|FR|Loire|B 2-15;L 5-40;E 2-8|
+Montlouis-sur-Loire|FR|Loire|B 2-12;L 5-30;E 2-6|Montlouis
+Jasnières|FR|Loire|B 3-15|
+Coteaux du Loir|FR|Loire|R 2-6;B 2-10|
+Cheverny|FR|Loire|R 1-5;B 1-4;Ro 0-2|
+Cour-Cheverny|FR|Loire|B 2-10|
+Valençay|FR|Loire|R 1-4;B 0-3|
+Orléans|FR|Loire|R 1-4;B 0-3;Ro 0-2|
+Sancerre|FR|Loire|R 2-8;B 1-6;Ro 0-2|
+Pouilly-Fumé|FR|Loire|B 1-8|Blanc Fumé de Pouilly
+Pouilly-sur-Loire|FR|Loire|B 0-3|
+Menetou-Salon|FR|Loire|R 2-6;B 1-5;Ro 0-2|
+Quincy|FR|Loire|B 1-4|
+Reuilly|FR|Loire|R 1-5;B 1-4;Ro 0-2|
+Coteaux du Giennois|FR|Loire|R 1-4;B 1-4;Ro 0-2|
+Châteaumeillant|FR|Loire|R 1-5;Ro 0-2|
+Saint-Pourçain|FR|Loire|R 1-5;B 1-4;Ro 0-2|
+Côte Roannaise|FR|Loire|R 1-5;Ro 0-2|
+Côtes du Forez|FR|Loire|R 1-4;Ro 0-2|
+Côtes d'Auvergne|FR|Loire|R 1-5;B 1-3;Ro 0-2|
+Haut-Poitou|FR|Loire|R 1-4;B 0-3|
+Val de Loire|FR|Loire|R 0-3;B 0-3;Ro 0-2|IGP Val de Loire,Jardin de la France
+# ---------- Rhône nord ----------
+Côte-Rôtie|FR|Rhône|R 6-25|Cote Rotie
+Condrieu|FR|Rhône|B 1-6|
+Château-Grillet|FR|Rhône|B 4-15|
+Saint-Joseph|FR|Rhône|R 3-12;B 2-8|
+Crozes-Hermitage|FR|Rhône|R 2-10;B 1-6|
+Hermitage|FR|Rhône|R 8-30;B 5-25;L 10-50|Ermitage,Vin de paille Hermitage
+Cornas|FR|Rhône|R 6-25|
+Saint-Péray|FR|Rhône|B 1-8;E 1-5|
+Collines Rhodaniennes|FR|Rhône|R 1-5;B 1-3|
+Clairette de Die|FR|Rhône|E 0-2|
+Crémant de Die|FR|Rhône|E 1-4|
+Châtillon-en-Diois|FR|Rhône|R 1-4;B 1-3|
+# ---------- Rhône sud ----------
+Côtes du Rhône|FR|Rhône|R 1-6;B 0-3;Ro 0-2|
+Côtes du Rhône Villages|FR|Rhône|R 2-8;B 1-4;Ro 0-2|Côtes du Rhône-Villages,Plan de Dieu,Massif d'Uchaux,Séguret,Sablet,Valréas,Visan,Cairanne Villages,Signargues,Laudun,Chusclan,Saint-Gervais,Roaix,Rochegude,Rousset-les-Vignes,Saint-Maurice,Saint-Pantaléon-les-Vignes,Puyméras,Gadagne,Sainte-Cécile,Suze-la-Rousse,Vaison-la-Romaine,Nyons
+Châteauneuf-du-Pape|FR|Rhône|R 5-20;B 2-10|Chateauneuf du Pape
+Gigondas|FR|Rhône|R 4-15;Ro 0-2|
+Vacqueyras|FR|Rhône|R 3-12;B 1-5;Ro 0-2|
+Rasteau|FR|Rhône|R 3-12;L 3-20|
+Cairanne|FR|Rhône|R 3-10;B 1-5|
+Vinsobres|FR|Rhône|R 3-10|
+Beaumes-de-Venise|FR|Rhône|R 3-10|
+Muscat de Beaumes-de-Venise|FR|Rhône|L 1-6|
+Lirac|FR|Rhône|R 3-10;B 1-5;Ro 0-2|
+Tavel|FR|Rhône|Ro 1-4|
+Ventoux|FR|Rhône|R 1-5;B 0-3;Ro 0-2|Côtes du Ventoux
+Luberon|FR|Rhône|R 1-5;B 0-3;Ro 0-2|Côtes du Luberon
+Grignan-les-Adhémar|FR|Rhône|R 1-4;B 0-3;Ro 0-2|Coteaux du Tricastin
+Costières de Nîmes|FR|Rhône|R 2-7;B 1-3;Ro 0-2|
+Duché d'Uzès|FR|Rhône|R 1-5;B 1-3;Ro 0-2|
+Côtes du Vivarais|FR|Rhône|R 1-4;B 0-3;Ro 0-2|
+Clairette de Bellegarde|FR|Rhône|B 0-2|
+# ---------- Provence / Corse ----------
+Côtes de Provence|FR|Provence|R 2-7;B 1-3;Ro 0-2|Côtes de Provence Sainte-Victoire,Côtes de Provence La Londe,Côtes de Provence Fréjus,Côtes de Provence Pierrefeu,Côtes de Provence Notre-Dame des Anges
+Coteaux d'Aix-en-Provence|FR|Provence|R 2-7;B 1-3;Ro 0-2|
+Coteaux Varois en Provence|FR|Provence|R 2-6;B 1-3;Ro 0-2|Coteaux Varois
+Les Baux-de-Provence|FR|Provence|R 4-12;B 2-6;Ro 0-2|Baux de Provence
+Bandol|FR|Provence|R 6-20;B 2-6;Ro 1-4|
+Cassis|FR|Provence|B 1-5;Ro 0-2|
+Bellet|FR|Provence|R 3-10;B 2-8;Ro 0-3|
+Palette|FR|Provence|R 5-20;B 3-15;Ro 1-5|
+Pierrevert|FR|Provence|R 1-4;B 0-3;Ro 0-2|
+Méditerranée|FR|Provence|R 0-3;B 0-2;Ro 0-2|IGP Méditerranée
+Corse|FR|Corse|R 1-5;B 0-3;Ro 0-2|Vin de Corse,Corse Calvi,Corse Sartène,Corse Figari,Corse Porto-Vecchio,Coteaux du Cap Corse
+Patrimonio|FR|Corse|R 3-12;B 1-6;Ro 0-2|
+Ajaccio|FR|Corse|R 3-10;B 1-5;Ro 0-2|
+Muscat du Cap Corse|FR|Corse|L 1-8|
+Île de Beauté|FR|Corse|R 0-3;B 0-2;Ro 0-2|IGP Île de Beauté
+# ---------- Languedoc-Roussillon ----------
+Languedoc|FR|Languedoc|R 1-6;B 0-3;Ro 0-2|Coteaux du Languedoc,Languedoc Grés de Montpellier,Languedoc Pézenas,Languedoc Cabrières,Languedoc La Méjanelle,Languedoc Saint-Saturnin,Languedoc Montpeyroux,Languedoc Quatourze,Languedoc Saint-Drézéry,Languedoc Saint-Georges-d'Orques,Languedoc Sommières
+Pic Saint-Loup|FR|Languedoc|R 3-12|Pic-Saint-Loup
+Terrasses du Larzac|FR|Languedoc|R 3-12|
+La Clape|FR|Languedoc|R 3-10;B 2-8|
+Picpoul de Pinet|FR|Languedoc|B 0-3|Picpoul-de-Pinet
+Saint-Chinian|FR|Languedoc|R 3-10;B 1-4;Ro 0-2|Saint-Chinian Berlou,Saint-Chinian Roquebrun
+Faugères|FR|Languedoc|R 3-12;B 1-4;Ro 0-2|
+Minervois|FR|Languedoc|R 2-8;B 1-3;Ro 0-2|
+Minervois-La Livinière|FR|Languedoc|R 4-12|La Livinière
+Corbières|FR|Languedoc|R 2-8;B 1-3;Ro 0-2|
+Corbières-Boutenac|FR|Languedoc|R 4-12|Boutenac
+Fitou|FR|Languedoc|R 3-10|
+Cabardès|FR|Languedoc|R 2-7;Ro 0-2|
+Malepère|FR|Languedoc|R 2-7;Ro 0-2|
+Limoux|FR|Languedoc|R 2-7;B 1-6|
+Blanquette de Limoux|FR|Languedoc|E 0-3|Blanquette
+Crémant de Limoux|FR|Languedoc|E 1-4|
+Clairette du Languedoc|FR|Languedoc|B 0-3;L 2-10|
+Muscat de Frontignan|FR|Languedoc|L 1-8|Frontignan
+Muscat de Lunel|FR|Languedoc|L 1-6|
+Muscat de Mireval|FR|Languedoc|L 1-6|
+Muscat de Saint-Jean-de-Minervois|FR|Languedoc|L 1-6|
+Pays d'Oc|FR|Languedoc|R 0-4;B 0-2;Ro 0-2|IGP Pays d'Oc,Pays d'Hérault,Cévennes,Pays Cathare,Aude,Hérault,Gard
+Roussillon|FR|Roussillon|R 1-5;B 0-3;Ro 0-2|Côtes du Roussillon
+Côtes du Roussillon Villages|FR|Roussillon|R 3-10|Caramany,Latour-de-France,Lesquerde,Tautavel,Les Aspres
+Collioure|FR|Roussillon|R 3-10;B 1-5;Ro 0-2|
+Maury sec|FR|Roussillon|R 3-12|
+Maury|FR|Roussillon|L 5-40|
+Banyuls|FR|Roussillon|L 3-30|
+Banyuls Grand Cru|FR|Roussillon|L 8-50|
+Rivesaltes|FR|Roussillon|L 5-40|Rivesaltes Ambré,Rivesaltes Tuilé,Rivesaltes Hors d'âge
+Muscat de Rivesaltes|FR|Roussillon|L 1-6|
+Côtes Catalanes|FR|Roussillon|R 1-5;B 0-3;Ro 0-2|IGP Côtes Catalanes
+# ---------- Jura / Savoie / Bugey ----------
+Côtes du Jura|FR|Jura|R 2-8;B 2-12;Ro 0-3|
+Arbois|FR|Jura|R 2-10;B 3-15|Arbois Pupillin
+Château-Chalon|FR|Jura|B 10-60|
+L'Étoile|FR|Jura|B 3-15|L'Etoile
+Vin jaune|FR|Jura|B 10-50|Arbois Vin Jaune,Côtes du Jura Vin Jaune,L'Étoile Vin Jaune
+Vin de paille|FR|Jura|L 8-40|Arbois Vin de Paille,Côtes du Jura Vin de Paille
+Macvin du Jura|FR|Jura|L 1-10|Macvin
+Crémant du Jura|FR|Jura|E 1-5|
+Savoie|FR|Savoie|R 1-6;B 0-4;Ro 0-2;E 1-3|Vin de Savoie,Apremont,Abymes,Chignin,Jongieux,Cruet,Arbin,Saint-Jean-de-la-Porte,Montmélian,Ripaille,Marignan,Marin,Crépy,Ayze
+Chignin-Bergeron|FR|Savoie|B 1-8|Bergeron
+Roussette de Savoie|FR|Savoie|B 1-6|Roussette,Altesse
+Seyssel|FR|Savoie|B 1-4;E 1-4|
+Crémant de Savoie|FR|Savoie|E 1-4|
+Bugey|FR|Bugey|R 1-5;B 0-3;Ro 0-2;E 0-3|Vin du Bugey,Roussette du Bugey,Bugey Manicle,Bugey Montagnieu
+Bugey Cerdon|FR|Bugey|E 0-2|Cerdon
+# ---------- Autres ----------
+Pineau des Charentes|FR|Charentes|L 0-10|Pineau
+Charentais|FR|Charentes|R 0-3;B 0-2;Ro 0-2|IGP Charentais
+Val de Loire IGP|FR|Loire|R 0-3;B 0-2|
+Vin de France|FR|France|R 0-4;B 0-3;Ro 0-2|Vin de table,VdF
+Lorraine|FR|Lorraine|R 1-3;B 0-3;Ro 0-2|Côtes de Toul,Moselle

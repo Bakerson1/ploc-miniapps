@@ -1,0 +1,161 @@
+# Format : Appellation|Pays|Région|garde par couleur (années après le millésime : début-fin)|alias séparés par des virgules
+# Couleurs : R rouge, B blanc sec, Ro rosé, L liquoreux/moelleux/muté, E effervescent
+# ---------- Bordeaux ----------
+Bordeaux|FR|Bordeaux|R 2-7;B 1-4;Ro 0-2|
+Bordeaux Supérieur|FR|Bordeaux|R 3-10;B 2-5|
+Bordeaux Clairet|FR|Bordeaux|Ro 0-2|Clairet
+Crémant de Bordeaux|FR|Bordeaux|E 1-4|
+Médoc|FR|Bordeaux|R 4-15|
+Haut-Médoc|FR|Bordeaux|R 5-18|
+Listrac-Médoc|FR|Bordeaux|R 5-15|Listrac
+Moulis-en-Médoc|FR|Bordeaux|R 5-15|Moulis
+Margaux|FR|Bordeaux|R 7-25|
+Saint-Julien|FR|Bordeaux|R 8-25|
+Pauillac|FR|Bordeaux|R 8-30|
+Saint-Estèphe|FR|Bordeaux|R 8-25|
+Graves|FR|Bordeaux|R 4-12;B 2-8|
+Graves Supérieures|FR|Bordeaux|L 5-20|
+Pessac-Léognan|FR|Bordeaux|R 7-25;B 3-15|
+Saint-Émilion|FR|Bordeaux|R 4-12|
+Saint-Émilion Grand Cru|FR|Bordeaux|R 6-20|
+Lussac-Saint-Émilion|FR|Bordeaux|R 4-12|Lussac Saint-Emilion
+Montagne-Saint-Émilion|FR|Bordeaux|R 4-12|
+Puisseguin-Saint-Émilion|FR|Bordeaux|R 4-12|
+Saint-Georges-Saint-Émilion|FR|Bordeaux|R 4-12|
+Pomerol|FR|Bordeaux|R 6-25|
+Lalande-de-Pomerol|FR|Bordeaux|R 4-15|
+Fronsac|FR|Bordeaux|R 5-15|
+Canon-Fronsac|FR|Bordeaux|R 5-18|
+Côtes de Bourg|FR|Bordeaux|R 3-10;B 1-4|Bourg
+Blaye Côtes de Bordeaux|FR|Bordeaux|R 3-10;B 1-4|Blaye,Côtes de Blaye
+Castillon Côtes de Bordeaux|FR|Bordeaux|R 4-12|Castillon
+Francs Côtes de Bordeaux|FR|Bordeaux|R 3-10;B 1-4|
+Cadillac Côtes de Bordeaux|FR|Bordeaux|R 3-10|Premières Côtes de Bordeaux
+Sainte-Foy Côtes de Bordeaux|FR|Bordeaux|R 3-8;B 1-4;L 3-10|Sainte-Foy-Bordeaux
+Côtes de Bordeaux|FR|Bordeaux|R 3-10|
+Entre-Deux-Mers|FR|Bordeaux|B 0-3|
+Graves de Vayres|FR|Bordeaux|R 3-8;B 1-3|
+Sauternes|FR|Bordeaux|L 8-40|
+Barsac|FR|Bordeaux|L 8-35|
+Cérons|FR|Bordeaux|L 5-20|
+Loupiac|FR|Bordeaux|L 4-20|
+Cadillac|FR|Bordeaux|L 4-15|
+Sainte-Croix-du-Mont|FR|Bordeaux|L 4-20|
+Bordeaux Haut-Benauge|FR|Bordeaux|B 1-3;L 3-8|
+Côtes de Bordeaux Saint-Macaire|FR|Bordeaux|B 1-3;L 3-10|
+# ---------- Sud-Ouest ----------
+Bergerac|FR|Sud-Ouest|R 2-6;B 1-3;Ro 0-2|
+Côtes de Bergerac|FR|Sud-Ouest|R 3-8;L 3-10|
+Pécharmant|FR|Sud-Ouest|R 4-12|
+Montravel|FR|Sud-Ouest|R 3-8;B 1-5|
+Côtes de Montravel|FR|Sud-Ouest|L 3-12|
+Haut-Montravel|FR|Sud-Ouest|L 4-15|
+Monbazillac|FR|Sud-Ouest|L 4-20|
+Saussignac|FR|Sud-Ouest|L 4-20|
+Rosette|FR|Sud-Ouest|L 3-10|
+Côtes de Duras|FR|Sud-Ouest|R 2-6;B 1-3;Ro 0-2;L 2-8|Duras
+Côtes du Marmandais|FR|Sud-Ouest|R 2-6;Ro 0-2|
+Buzet|FR|Sud-Ouest|R 3-8;B 1-3;Ro 0-2|
+Cahors|FR|Sud-Ouest|R 5-20|
+Madiran|FR|Sud-Ouest|R 6-20|
+Pacherenc du Vic-Bilh|FR|Sud-Ouest|B 1-5;L 4-15|
+Saint-Mont|FR|Sud-Ouest|R 3-10;B 1-4;Ro 0-2|
+Tursan|FR|Sud-Ouest|R 2-6;B 1-4;Ro 0-2|
+Béarn|FR|Sud-Ouest|R 2-8;B 1-3;Ro 0-2|
+Jurançon|FR|Sud-Ouest|L 4-20|
+Jurançon sec|FR|Sud-Ouest|B 2-8|
+Irouléguy|FR|Sud-Ouest|R 4-12;B 2-6;Ro 0-2|
+Gaillac|FR|Sud-Ouest|R 2-8;B 1-4;Ro 0-2;L 3-12;E 1-4|
+Gaillac Premières Côtes|FR|Sud-Ouest|B 1-4|
+Fronton|FR|Sud-Ouest|R 2-6;Ro 0-2|
+Marcillac|FR|Sud-Ouest|R 2-8|
+Côtes de Millau|FR|Sud-Ouest|R 2-5;B 1-3;Ro 0-2|
+Entraygues - Le Fel|FR|Sud-Ouest|R 2-5;B 1-3|Entraygues
+Estaing|FR|Sud-Ouest|R 2-5;B 1-3|
+Coteaux du Quercy|FR|Sud-Ouest|R 3-8;Ro 0-2|
+Brulhois|FR|Sud-Ouest|R 3-8|
+Côtes de Gascogne|FR|Sud-Ouest|R 1-4;B 0-2;Ro 0-2;L 1-4|Côtes de Gascogne IGP,Gascogne
+Comté Tolosan|FR|Sud-Ouest|R 1-4;B 0-2;Ro 0-2|
+Floc de Gascogne|FR|Sud-Ouest|L 0-5|
+# ---------- Bourgogne ----------
+Bourgogne|FR|Bourgogne|R 2-7;B 1-5;Ro 0-2|Bourgogne Pinot Noir,Bourgogne Chardonnay,Coteaux Bourguignons
+Bourgogne Aligoté|FR|Bourgogne|B 0-4|Aligoté
+Bouzeron|FR|Bourgogne|B 1-6|
+Bourgogne Passetoutgrain|FR|Bourgogne|R 1-4|Passetoutgrain
+Bourgogne Côte d'Or|FR|Bourgogne|R 2-8;B 2-6|
+Bourgogne Hautes-Côtes de Nuits|FR|Bourgogne|R 3-8;B 2-6|Hautes-Côtes de Nuits
+Bourgogne Hautes-Côtes de Beaune|FR|Bourgogne|R 3-8;B 2-6|Hautes-Côtes de Beaune
+Bourgogne Tonnerre|FR|Bourgogne|B 1-5|
+Bourgogne Côte Chalonnaise|FR|Bourgogne|R 2-6;B 1-5|
+Crémant de Bourgogne|FR|Bourgogne|E 1-5|
+Mâcon|FR|Bourgogne|R 1-4;B 1-4;Ro 0-2|Mâcon-Villages,Mâcon Villages
+Viré-Clessé|FR|Bourgogne|B 1-6|
+Pouilly-Fuissé|FR|Bourgogne|B 2-10|
+Pouilly-Loché|FR|Bourgogne|B 1-6|
+Pouilly-Vinzelles|FR|Bourgogne|B 1-6|
+Saint-Véran|FR|Bourgogne|B 1-6|
+Chablis|FR|Bourgogne|B 2-8|
+Petit Chablis|FR|Bourgogne|B 0-3|
+Chablis Premier Cru|FR|Bourgogne|B 3-12|Chablis 1er Cru
+Chablis Grand Cru|FR|Bourgogne|B 5-20|
+Irancy|FR|Bourgogne|R 3-10|
+Saint-Bris|FR|Bourgogne|B 0-3|
+Vézelay|FR|Bourgogne|B 1-4|
+Marsannay|FR|Bourgogne|R 3-10;B 2-6;Ro 0-3|
+Fixin|FR|Bourgogne|R 4-15|
+Gevrey-Chambertin|FR|Bourgogne|R 5-20|
+Chambertin|FR|Bourgogne|R 8-30|Chambertin-Clos de Bèze,Chapelle-Chambertin,Charmes-Chambertin,Griotte-Chambertin,Latricières-Chambertin,Mazis-Chambertin,Mazoyères-Chambertin,Ruchottes-Chambertin
+Morey-Saint-Denis|FR|Bourgogne|R 5-18;B 3-10|
+Clos de la Roche|FR|Bourgogne|R 8-25|Clos Saint-Denis,Clos de Tart,Clos des Lambrays
+Chambolle-Musigny|FR|Bourgogne|R 5-18|
+Musigny|FR|Bourgogne|R 8-30;B 5-20|Bonnes-Mares
+Vougeot|FR|Bourgogne|R 5-15;B 3-10|
+Clos de Vougeot|FR|Bourgogne|R 7-25|Clos Vougeot
+Vosne-Romanée|FR|Bourgogne|R 5-20|
+Flagey-Échezeaux|FR|Bourgogne|R 5-18|
+Échezeaux|FR|Bourgogne|R 7-25|Grands-Échezeaux,Echezeaux
+Romanée-Conti|FR|Bourgogne|R 10-35|La Romanée,La Tâche,Richebourg,Romanée-Saint-Vivant,La Grande Rue
+Nuits-Saint-Georges|FR|Bourgogne|R 5-18;B 3-10|
+Côte de Nuits-Villages|FR|Bourgogne|R 3-10|
+Ladoix|FR|Bourgogne|R 3-12;B 2-8|
+Aloxe-Corton|FR|Bourgogne|R 4-15|
+Pernand-Vergelesses|FR|Bourgogne|R 3-12;B 2-10|
+Corton|FR|Bourgogne|R 7-25;B 5-15|
+Corton-Charlemagne|FR|Bourgogne|B 5-20|Charlemagne
+Savigny-lès-Beaune|FR|Bourgogne|R 3-12;B 2-8|Savigny-les-Beaune
+Chorey-lès-Beaune|FR|Bourgogne|R 2-8|Chorey-les-Beaune
+Beaune|FR|Bourgogne|R 4-15;B 3-10|
+Côte de Beaune|FR|Bourgogne|R 3-10;B 2-8|
+Côte de Beaune-Villages|FR|Bourgogne|R 3-10|
+Pommard|FR|Bourgogne|R 5-20|
+Volnay|FR|Bourgogne|R 5-18|
+Monthélie|FR|Bourgogne|R 3-12;B 2-8|
+Auxey-Duresses|FR|Bourgogne|R 3-10;B 2-8|
+Saint-Romain|FR|Bourgogne|R 3-10;B 2-8|
+Meursault|FR|Bourgogne|R 3-12;B 3-15|
+Blagny|FR|Bourgogne|R 4-15|
+Puligny-Montrachet|FR|Bourgogne|R 3-12;B 3-15|
+Chassagne-Montrachet|FR|Bourgogne|R 4-15;B 3-15|
+Montrachet|FR|Bourgogne|B 7-30|Bâtard-Montrachet,Chevalier-Montrachet,Bienvenues-Bâtard-Montrachet,Criots-Bâtard-Montrachet,Le Montrachet
+Saint-Aubin|FR|Bourgogne|R 3-10;B 2-10|
+Santenay|FR|Bourgogne|R 3-12;B 2-8|
+Maranges|FR|Bourgogne|R 3-10;B 2-6|
+Rully|FR|Bourgogne|R 2-8;B 2-7|
+Mercurey|FR|Bourgogne|R 3-10;B 2-7|
+Givry|FR|Bourgogne|R 3-10;B 2-6|
+Montagny|FR|Bourgogne|B 2-7|
+# ---------- Beaujolais ----------
+Beaujolais|FR|Beaujolais|R 0-3;B 0-3;Ro 0-2|
+Beaujolais Nouveau|FR|Beaujolais|R 0-1|Beaujolais Primeur,Beaujolais-Villages Nouveau
+Beaujolais-Villages|FR|Beaujolais|R 1-4|
+Brouilly|FR|Beaujolais|R 1-5|
+Côte de Brouilly|FR|Beaujolais|R 2-7|
+Chénas|FR|Beaujolais|R 2-8|
+Chiroubles|FR|Beaujolais|R 1-4|
+Fleurie|FR|Beaujolais|R 2-7|
+Juliénas|FR|Beaujolais|R 2-8|
+Morgon|FR|Beaujolais|R 3-10|
+Moulin-à-Vent|FR|Beaujolais|R 3-12|
+Régnié|FR|Beaujolais|R 1-5|
+Saint-Amour|FR|Beaujolais|R 1-5|
+Coteaux du Lyonnais|FR|Beaujolais|R 1-3;B 0-2;Ro 0-2|

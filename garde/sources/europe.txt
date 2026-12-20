@@ -1,0 +1,185 @@
+# ---------- Suisse ----------
+Valais|CH|Valais|R 2-8;B 1-5;Ro 0-2|Valais AOC,Wallis
+Fendant|CH|Valais|B 0-4|Chasselas du Valais
+Johannisberg|CH|Valais|B 1-6|Sylvaner du Valais
+Petite Arvine|CH|Valais|B 2-12;L 4-20|Valais Petite Arvine,Chamoson Petite Arvine,Fully Petite Arvine
+Humagne Blanc|CH|Valais|B 2-10|Valais Humagne Blanc,Humagne Blanche
+Heida|CH|Valais|B 1-8|Païen,Savagnin du Valais
+Amigne|CH|Valais|B 2-10;L 4-20|Amigne de Vétroz
+Ermitage du Valais|CH|Valais|B 2-10;L 4-20|Marsanne du Valais
+Malvoisie du Valais|CH|Valais|L 3-20|Malvoisie flétrie
+Dôle|CH|Valais|R 1-4|Dôle du Valais
+Cornalin|CH|Valais|R 3-12|Valais Cornalin
+Humagne Rouge|CH|Valais|R 3-10|Valais Humagne Rouge
+Syrah du Valais|CH|Valais|R 3-12|
+Pinot Noir du Valais|CH|Valais|R 2-8|
+Vaud|CH|Vaud|R 1-5;B 1-5;Ro 0-2|Chasselas,La Côte,Lavaux,Chablais,Côtes de l'Orbe,Bonvillars,Vully
+Dézaley|CH|Vaud|B 3-15|Dézaley Grand Cru
+Calamin|CH|Vaud|B 3-12|
+Epesses|CH|Vaud|B 2-8|
+Saint-Saphorin|CH|Vaud|B 2-8|
+Yvorne|CH|Vaud|B 2-8|Aigle,Villeneuve
+Genève|CH|Genève|R 1-5;B 0-4;Ro 0-2|Genève AOC
+Neuchâtel|CH|Neuchâtel|R 2-6;B 0-4;Ro 0-2|Oeil de Perdrix,Œil-de-Perdrix
+Tessin|CH|Tessin|R 2-10;B 1-4|Ticino,Merlot del Ticino
+Suisse alémanique|CH|Suisse alémanique|R 2-8;B 1-5|Graubünden,Grisons,Zürich,Schaffhausen,Aargau,Thurgau
+# ---------- Italie ----------
+Barolo|IT|Piémont|R 8-30|
+Barbaresco|IT|Piémont|R 6-25|
+Roero|IT|Piémont|R 3-12;B 1-5|Roero Arneis,Arneis
+Barbera d'Asti|IT|Piémont|R 2-8|Barbera d'Asti Superiore,Nizza
+Barbera d'Alba|IT|Piémont|R 2-8|Barbera
+Dolcetto d'Alba|IT|Piémont|R 1-4|Dolcetto,Dogliani,Dolcetto di Diano d'Alba
+Langhe|IT|Piémont|R 2-8;B 1-5|Langhe Nebbiolo,Nebbiolo d'Alba
+Gattinara|IT|Piémont|R 6-20|Ghemme,Boca,Lessona,Bramaterra
+Carema|IT|Piémont|R 5-20|
+Gavi|IT|Piémont|B 1-5|Gavi di Gavi,Cortese di Gavi
+Moscato d'Asti|IT|Piémont|E 0-2|Asti,Asti Spumante
+Alta Langa|IT|Piémont|E 2-8|
+Brunello di Montalcino|IT|Toscane|R 8-30|Brunello
+Rosso di Montalcino|IT|Toscane|R 2-8|
+Vino Nobile di Montepulciano|IT|Toscane|R 5-15|Nobile di Montepulciano
+Rosso di Montepulciano|IT|Toscane|R 1-5|
+Chianti Classico|IT|Toscane|R 3-12|Chianti Classico Riserva,Chianti Classico Gran Selezione
+Chianti|IT|Toscane|R 1-6|Chianti Rufina,Chianti Colli Senesi,Chianti Colli Fiorentini
+Bolgheri|IT|Toscane|R 5-20;B 1-5|Bolgheri Superiore,Bolgheri Sassicaia
+Carmignano|IT|Toscane|R 4-15|
+Morellino di Scansano|IT|Toscane|R 1-6|
+Montecucco|IT|Toscane|R 3-10|
+Toscana|IT|Toscane|R 3-15;B 1-5|IGT Toscana,Supertoscan,Super Tuscan
+Vernaccia di San Gimignano|IT|Toscane|B 1-5|
+Vin Santo|IT|Toscane|L 5-30|Vin Santo del Chianti
+Amarone della Valpolicella|IT|Vénétie|R 6-25|Amarone
+Recioto della Valpolicella|IT|Vénétie|L 5-25|
+Valpolicella Ripasso|IT|Vénétie|R 3-10|Ripasso
+Valpolicella|IT|Vénétie|R 1-6|Valpolicella Classico Superiore
+Soave|IT|Vénétie|B 1-6|Soave Classico
+Recioto di Soave|IT|Vénétie|L 4-20|
+Bardolino|IT|Vénétie|R 0-3;Ro 0-2|Chiaretto
+Lugana|IT|Vénétie|B 1-5|
+Prosecco|IT|Vénétie|E 0-2|Prosecco Superiore,Conegliano Valdobbiadene,Valdobbiadene
+Franciacorta|IT|Lombardie|E 2-10|
+Valtellina|IT|Lombardie|R 4-15|Valtellina Superiore,Sforzato,Sfursat,Grumello,Inferno,Sassella
+Oltrepò Pavese|IT|Lombardie|R 1-6;B 1-4;E 1-6|
+Trento|IT|Trentin-Haut-Adige|E 2-10|Trentodoc
+Alto Adige|IT|Trentin-Haut-Adige|R 2-8;B 1-8|Südtirol,Haut-Adige,Lagrein,Santa Maddalena
+Trentino|IT|Trentin-Haut-Adige|R 2-8;B 1-5|Teroldego Rotaliano
+Friuli|IT|Frioul|R 2-8;B 1-8|Collio,Colli Orientali del Friuli,Friuli Isonzo,Friuli Grave
+Lambrusco|IT|Émilie-Romagne|R 0-2;E 0-2|
+Sangiovese di Romagna|IT|Émilie-Romagne|R 1-6|Romagna Sangiovese
+Verdicchio|IT|Marches|B 1-8|Verdicchio dei Castelli di Jesi,Verdicchio di Matelica
+Rosso Conero|IT|Marches|R 3-10|Conero
+Rosso Piceno|IT|Marches|R 1-6|
+Montefalco Sagrantino|IT|Ombrie|R 6-20|Sagrantino di Montefalco
+Montefalco Rosso|IT|Ombrie|R 2-8|
+Orvieto|IT|Ombrie|B 0-4|
+Torgiano|IT|Ombrie|R 4-15|Torgiano Rosso Riserva
+Montepulciano d'Abruzzo|IT|Abruzzes|R 2-8|
+Trebbiano d'Abruzzo|IT|Abruzzes|B 1-6|
+Cerasuolo d'Abruzzo|IT|Abruzzes|Ro 0-3|
+Taurasi|IT|Campanie|R 6-20|
+Aglianico del Vulture|IT|Basilicate|R 5-15|
+Fiano di Avellino|IT|Campanie|B 2-10|
+Greco di Tufo|IT|Campanie|B 1-6|
+Falanghina|IT|Campanie|B 0-3|
+Lacryma Christi|IT|Campanie|R 1-4;B 0-3|
+Primitivo di Manduria|IT|Pouilles|R 2-8|Primitivo
+Salice Salentino|IT|Pouilles|R 2-8;Ro 0-2|Salento,Negroamaro
+Castel del Monte|IT|Pouilles|R 2-10|
+Cirò|IT|Calabre|R 2-8|
+Etna|IT|Sicile|R 3-12;B 2-10;Ro 0-2|Etna Rosso,Etna Bianco
+Cerasuolo di Vittoria|IT|Sicile|R 2-8|
+Nero d'Avola|IT|Sicile|R 1-6|Sicilia
+Marsala|IT|Sicile|L 3-30|
+Passito di Pantelleria|IT|Sicile|L 3-20|Pantelleria
+Cannonau di Sardegna|IT|Sardaigne|R 2-8|Cannonau
+Vermentino di Gallura|IT|Sardaigne|B 0-4|Vermentino di Sardegna
+Carignano del Sulcis|IT|Sardaigne|R 2-8|
+# ---------- Espagne ----------
+Rioja|ES|Rioja|R 2-10;B 1-5;Ro 0-2|Rioja Crianza,Rioja Alta,Rioja Alavesa,Rioja Oriental
+Rioja Reserva|ES|Rioja|R 4-15|
+Rioja Gran Reserva|ES|Rioja|R 6-25|
+Ribera del Duero|ES|Castille-et-León|R 4-15|
+Toro|ES|Castille-et-León|R 4-15|
+Rueda|ES|Castille-et-León|B 0-3|
+Bierzo|ES|Castille-et-León|R 2-10|
+Cigales|ES|Castille-et-León|R 2-6;Ro 0-2|
+Priorat|ES|Catalogne|R 5-20|Priorato
+Montsant|ES|Catalogne|R 3-10|
+Penedès|ES|Catalogne|R 2-8;B 1-4|
+Cava|ES|Catalogne|E 1-5|
+Corpinnat|ES|Catalogne|E 2-8|
+Costers del Segre|ES|Catalogne|R 2-8;B 1-4|
+Empordà|ES|Catalogne|R 2-8;B 1-4|
+Navarra|ES|Navarre|R 2-8;B 1-4;Ro 0-2|Navarre
+Campo de Borja|ES|Aragon|R 2-8|
+Calatayud|ES|Aragon|R 2-6|
+Cariñena|ES|Aragon|R 2-6|
+Somontano|ES|Aragon|R 2-8;B 1-4|
+Rías Baixas|ES|Galice|B 1-5|Albariño,Rias Baixas
+Ribeiro|ES|Galice|B 0-3|
+Ribeira Sacra|ES|Galice|R 2-8|
+Valdeorras|ES|Galice|B 1-6;R 2-6|
+Txakoli|ES|Pays basque|B 0-2|Getariako Txakolina,Txakolina
+Jumilla|ES|Murcie|R 2-8|
+Yecla|ES|Murcie|R 2-6|
+Alicante|ES|Valence|R 2-8;L 3-20|Fondillón
+Valencia|ES|Valence|R 1-4;B 0-2|
+Utiel-Requena|ES|Valence|R 2-6|
+La Mancha|ES|Castille-La Manche|R 1-5;B 0-2|Valdepeñas
+Méntrida|ES|Castille-La Manche|R 2-8|
+Vinos de Madrid|ES|Madrid|R 2-6|
+Jerez|ES|Andalousie|B 0-2;L 2-30|Xérès,Sherry,Fino,Manzanilla,Amontillado,Oloroso,Pedro Ximénez,Palo Cortado
+Montilla-Moriles|ES|Andalousie|B 0-2;L 2-30|
+Málaga|ES|Andalousie|L 3-25|Malaga
+Canarias|ES|Canaries|R 1-6;B 1-4|Islas Canarias,Tenerife,Lanzarote
+# ---------- Portugal ----------
+Porto|PT|Douro|L 0-10|Porto Ruby,Porto Tawny,Porto LBV,Late Bottled Vintage
+Porto Vintage|PT|Douro|L 10-50|Vintage Port,Porto Colheita
+Douro|PT|Douro|R 3-12;B 1-6|
+Dão|PT|Dão|R 4-15;B 1-6|Dao
+Bairrada|PT|Bairrada|R 5-20;B 1-6;E 1-5|
+Alentejo|PT|Alentejo|R 2-8;B 0-3|Alentejano
+Vinho Verde|PT|Minho|B 0-2;Ro 0-2|Alvarinho,Monção e Melgaço
+Madère|PT|Madère|L 5-60|Madeira,Madeira Wine
+Setúbal|PT|Péninsule de Setúbal|L 3-20;R 2-6|Moscatel de Setúbal,Palmela
+Lisboa|PT|Lisbonne|R 1-6;B 0-3|Colares,Bucelas
+Tejo|PT|Tejo|R 1-5;B 0-3|
+# ---------- Allemagne ----------
+Mosel|DE|Moselle|B 2-15;L 5-40|Mosel-Saar-Ruwer,Moselle allemande,Saar,Ruwer
+Rheingau|DE|Rheingau|B 2-15;L 5-40;R 2-10|
+Rheinhessen|DE|Hesse rhénane|B 1-10;R 2-8|
+Pfalz|DE|Palatinat|B 1-10;R 2-10|Palatinat
+Nahe|DE|Nahe|B 2-12;L 5-30|
+Franken|DE|Franconie|B 1-8;R 2-8|Franconie
+Baden|DE|Bade|B 1-8;R 2-10|Bade
+Württemberg|DE|Wurtemberg|R 1-6;B 1-5|
+Ahr|DE|Ahr|R 2-10|
+Mittelrhein|DE|Rhin moyen|B 2-10|
+Riesling Grosses Gewächs|DE|Allemagne|B 4-20|GG,Grosses Gewächs
+Auslese|DE|Allemagne|L 5-30|Beerenauslese,Trockenbeerenauslese,Eiswein,TBA,BA
+Kabinett|DE|Allemagne|B 2-12|Spätlese,Riesling Kabinett,Riesling Spätlese
+Sekt|DE|Allemagne|E 0-4|Winzersekt
+# ---------- Autriche ----------
+Wachau|AT|Basse-Autriche|B 2-15|Smaragd,Federspiel
+Kremstal|AT|Basse-Autriche|B 2-12|
+Kamptal|AT|Basse-Autriche|B 2-12|
+Weinviertel|AT|Basse-Autriche|B 0-4|
+Burgenland|AT|Burgenland|R 3-12;B 1-5;L 5-30|Mittelburgenland,Leithaberg,Neusiedlersee,Ruster Ausbruch,Blaufränkisch,Zweigelt
+Steiermark|AT|Styrie|B 1-6|Südsteiermark,Styrie
+Thermenregion|AT|Basse-Autriche|R 2-8;B 1-6|
+Carnuntum|AT|Basse-Autriche|R 2-8|
+Grüner Veltliner|AT|Autriche|B 1-6|
+# ---------- Autres pays européens ----------
+Tokaji|HU|Tokaj|L 5-50;B 1-6|Tokaji Aszú,Tokaji Szamorodni,Tokaji Furmint,Tokaj
+Villány|HU|Hongrie|R 3-10|Eger,Egri Bikavér,Szekszárd
+Santorini|GR|Cyclades|B 2-10;L 5-30|Assyrtiko,Vinsanto
+Naoussa|GR|Macédoine|R 4-15|Xinomavro
+Nemea|GR|Péloponnèse|R 2-8|Agiorgitiko
+Grèce|GR|Grèce|R 1-6;B 0-3|
+Slovénie|SI|Slovénie|R 2-8;B 1-6|Brda,Goriška Brda,Vipava
+Croatie|HR|Croatie|R 2-8;B 0-4|Dingač,Plavac Mali,Istrie
+Liban|LB|Bekaa|R 5-20;B 1-6|Bekaa,Château Musar
+Géorgie|GE|Kakhétie|R 2-10;B 1-8|Kakheti,Saperavi,Qvevri
+Angleterre|GB|Angleterre|E 2-8;B 0-3|English Sparkling Wine,Sussex
+Luxembourg|LU|Moselle luxembourgeoise|B 0-5;E 1-4|Crémant de Luxembourg

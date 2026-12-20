@@ -1,0 +1,57 @@
+# ---------- États-Unis ----------
+Napa Valley|US|Californie|R 4-20;B 1-6|Napa,Oakville,Rutherford,Stags Leap District,Howell Mountain,Mount Veeder,Spring Mountain District,St. Helena,Calistoga,Atlas Peak,Diamond Mountain District
+Sonoma|US|Californie|R 3-12;B 1-6|Sonoma County,Sonoma Coast,Russian River Valley,Alexander Valley,Dry Creek Valley,Sonoma Valley,Knights Valley
+Santa Cruz Mountains|US|Californie|R 5-20;B 2-10|
+Paso Robles|US|Californie|R 2-10|
+Santa Barbara|US|Californie|R 2-10;B 1-6|Santa Rita Hills,Sta. Rita Hills,Santa Maria Valley,Santa Ynez Valley
+Carneros|US|Californie|R 2-8;B 1-5|Los Carneros
+Anderson Valley|US|Californie|R 2-8;B 1-5;E 1-6|Mendocino
+Lodi|US|Californie|R 1-6|
+Californie|US|Californie|R 1-8;B 0-4;Ro 0-2|California,Central Coast,North Coast
+Willamette Valley|US|Oregon|R 3-12;B 1-6|Oregon,Dundee Hills,Eola-Amity Hills,Ribbon Ridge,Chehalem Mountains
+Washington|US|Washington|R 3-12;B 1-5|Columbia Valley,Walla Walla Valley,Red Mountain,Yakima Valley,Horse Heaven Hills
+New York|US|New York|R 2-6;B 1-8|Finger Lakes,Long Island
+# ---------- Canada ----------
+Canada|CA|Canada|R 2-8;B 1-6;L 2-15|Niagara Peninsula,Okanagan Valley,Icewine,Ice Wine
+# ---------- Amérique du Sud ----------
+Mendoza|AR|Mendoza|R 2-10;B 0-3|Luján de Cuyo,Valle de Uco,Uco Valley,Malbec
+Salta|AR|Salta|R 2-8;B 0-3|Cafayate,Torrontés
+Patagonie|AR|Patagonie|R 2-8|Patagonia,Neuquén,Río Negro
+Argentine|AR|Argentine|R 1-8;B 0-3|Argentina
+Maipo|CL|Valle Central|R 3-12|Maipo Valley,Alto Maipo,Valle del Maipo
+Colchagua|CL|Valle Central|R 2-10|Apalta,Cachapoal,Rapel
+Casablanca|CL|Aconcagua|B 0-3;R 1-5|San Antonio,Leyda
+Aconcagua|CL|Aconcagua|R 3-12|
+Maule|CL|Valle Central|R 2-8|Itata,Bío-Bío
+Chili|CL|Chili|R 1-8;B 0-3|Chile,Valle Central
+Uruguay|UY|Uruguay|R 2-8|Tannat,Canelones
+Brésil|BR|Brésil|R 1-5;E 0-3|Serra Gaúcha
+# ---------- Australie / Nouvelle-Zélande ----------
+Barossa Valley|AU|Australie-Méridionale|R 4-15|Barossa,Eden Valley
+McLaren Vale|AU|Australie-Méridionale|R 3-12|
+Coonawarra|AU|Australie-Méridionale|R 4-15|
+Clare Valley|AU|Australie-Méridionale|B 2-12;R 3-10|
+Adelaide Hills|AU|Australie-Méridionale|B 1-6;R 2-8|
+Margaret River|AU|Australie-Occidentale|R 4-15;B 2-8|
+Hunter Valley|AU|Nouvelle-Galles du Sud|B 4-20;R 3-12|Hunter Semillon
+Yarra Valley|AU|Victoria|R 2-10;B 2-8|Mornington Peninsula,Geelong
+Rutherglen|AU|Victoria|L 0-30|Rutherglen Muscat
+Tasmanie|AU|Tasmanie|R 2-8;B 1-6;E 2-8|Tasmania
+Australie|AU|Australie|R 1-8;B 0-4|Australia,South Eastern Australia
+Marlborough|NZ|Marlborough|B 0-3;R 2-8|
+Central Otago|NZ|Otago|R 2-10|
+Hawke's Bay|NZ|Hawke's Bay|R 3-12;B 1-6|Gimblett Gravels
+Martinborough|NZ|Wairarapa|R 3-10|Wairarapa
+Nouvelle-Zélande|NZ|Nouvelle-Zélande|R 1-8;B 0-4|New Zealand
+# ---------- Afrique du Sud ----------
+Stellenbosch|ZA|Cap|R 3-15;B 1-6|
+Paarl|ZA|Cap|R 2-10;B 1-5|Franschhoek
+Swartland|ZA|Cap|R 2-10;B 2-8|
+Constantia|ZA|Cap|B 1-6;L 5-30|Vin de Constance
+Hemel-en-Aarde|ZA|Cap|R 2-10;B 2-8|Walker Bay,Elgin
+Afrique du Sud|ZA|Afrique du Sud|R 1-8;B 0-4;E 1-5|South Africa,Western Cape,Cap Classique,Méthode Cap Classique
+# ---------- Autres ----------
+Israël|IL|Israël|R 2-10;B 0-4|Golan Heights,Galilée
+Maroc|MA|Maroc|R 1-6;Ro 0-2|Guerrouane,Meknès
+Chine|CN|Chine|R 2-8|Ningxia
+Japon|JP|Japon|B 0-4;R 1-6|Koshu
