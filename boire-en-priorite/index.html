@@ -7,7 +7,7 @@
 <meta name="ploc:icon" content="peak-drinking">
 <meta name="description" content="Vins en stock classés par urgence : fin de garde saisie dans PLOC, sinon estimée selon le millésime et le type de vin (durées réglables).">
 <meta name="author" content="Bakerson1">
-<meta name="ploc:version" content="1.0.1">
+<meta name="ploc:version" content="1.0.2">
 <meta name="ploc:category" content="cellar">
 <meta name="ploc:permissions" content="read">
 <title>À boire en priorité</title>
@@ -182,7 +182,10 @@
             if (ctx.lastPurchase) return { year: ctx.lastPurchase.getFullYear() + rules.effervescentSansMillesime, source: "estimée", type: "effervescentSansMillesime" };
             return { year: null, source: "à qualifier", type: "effervescentSansMillesime" };
         }
-        if (vintage > 0) return { year: vintage + rules[type], source: "estimée", type };
+        // Début d'apogée connu sans fin (PLOC envoie alors to = 0) : la fin estimée ne peut pas précéder ce début.
+        const startYear = (ctx.drinkPeriod && ctx.drinkPeriod.from) || (ctx.apogee && ctx.apogee.from) || null;
+        if (vintage > 0) return { year: Math.max(vintage + rules[type], startYear || 0), source: "estimée", type, startYear };
+        if (startYear) return { year: startYear, source: "estimée", type, startYear };
         return { year: null, source: "à qualifier", type };
     }
 
@@ -314,7 +317,7 @@
             meta.textContent = [r.appellation || r.region, r.color, r.bottles + " bt", r.value > 0 ? fmtEur(r.value) : null].filter(Boolean).join(" · ");
             const tag = document.createElement("span");
             tag.className = "tag" + (r.source === "fiche" ? " fiche" : "");
-            tag.textContent = r.source === "fiche" ? "Échéance PLOC" : (r.source === "estimée" ? "Estimée · " + TYPE_LABELS[r.type] : "À qualifier : millésime manquant");
+            tag.textContent = r.source === "fiche" ? "Échéance PLOC" : (r.source === "estimée" ? (r.startYear ? "Début PLOC " + r.startYear + " · fin estimée" : "Estimée · " + TYPE_LABELS[r.type]) : "À qualifier : millésime manquant");
             main.append(name, meta, tag);
             const right = document.createElement("div"); right.className = "right";
             const yr = document.createElement("div"); yr.className = "year"; yr.textContent = r.year ? "≤ " + r.year : "?";
@@ -356,7 +359,7 @@
 
     async function diagnostic() {
         const sel = rows.filter(r => r.source !== "fiche").slice(0, 15);
-        const lines = [`Diagnostic À boire en priorité 1.0.1 · ${rows.length} vins · ${sel.length} estimés affichés`];
+        const lines = [`Diagnostic À boire en priorité 1.0.2 · ${rows.length} vins · ${sel.length} estimés affichés`];
         sel.forEach(r => {
             lines.push("---", `${r.name} ${r.vintage || ""} (${r.source})`,
                 "apogee: " + safeJson(r.apogee, 200), "drinkPeriod: " + safeJson(r.drinkPeriod, 200),
