@@ -5,6 +5,7 @@ Mini-apps personnelles pour l'app de cave [PLOC](https://www.ploc.co/), publiée
 | Mini-app | Adresse | Accès |
 |---|---|---|
 | À boire en priorité | https://bakerson1.github.io/ploc-miniapps/boire-en-priorite/ | lecture seule |
+| Habitudes de buveur | https://bakerson1.github.io/ploc-miniapps/habitudes/ | lecture seule |
 
 Installation : dans PLOC, ouvrir Mini apps, ajouter une mini-app et coller l'adresse, ou ouvrir le lien
 `ploc://miniapp?v=1&url=https%3A%2F%2Fbakerson1.github.io%2Fploc-miniapps%2Fboire-en-priorite%2F` sur le téléphone.
