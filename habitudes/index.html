@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="ploc:name" content="Habitudes de buveur">
 <meta name="ploc:icon" content="stats">
-<meta name="description" content="Vos habitudes de consommation et d'achat dans la durée : changements de rythme, saisonnalité, comparaison d'une année sur l'autre, type de vin selon la saison, prix et profil d'achat, et profil de buveur qui en découle.">
+<meta name="description" content="Ton profil de buveur à partir de tes sorties et achats : changements de rythme, saisonnalité, type de vin selon la saison, occasions, années comparées et profil d'achat.">
 <meta name="author" content="Bakerson1">
-<meta name="ploc:version" content="0.2.0">
+<meta name="ploc:version" content="1.0.0">
 <meta name="ploc:category" content="dashboard">
 <meta name="ploc:permissions" content="read">
 <title>Habitudes de buveur</title>
@@ -270,8 +270,10 @@
     }
 
     async function loadFromPloc() {
-        const [orders, wines, colors, appellations, regions, vendors] = await Promise.all([
-            sdk.cellar.order.getAll(), sdk.cellar.wine.getAll(),
+        // Première lecture seule : PLOC demande l'autorisation une fois, avant les lectures en parallèle.
+        const orders = await sdk.cellar.order.getAll();
+        const [wines, colors, appellations, regions, vendors] = await Promise.all([
+            sdk.cellar.wine.getAll(),
             names(sdk.cellar.color), names(sdk.cellar.appellation), names(sdk.cellar.region), names(sdk.cellar.vendor)
         ]);
         const wineMap = new Map();
@@ -832,22 +834,29 @@
     function renderVendors(M) {
         const list = M.vendorStats(view.vend);
         const tot = sum(list.map(r => r.n));
-        if (!tot) { $("vendTable").innerHTML = `<p class="muted small">Aucun achat sur la période.</p>`; $("vendNote").textContent = ""; return; }
+        if (!tot) { $("vendTable").textContent = "Aucun achat sur la période."; $("vendNote").textContent = ""; return; }
         const named = list.filter(r => r.id);
         const unnamed = list.find(r => !r.id);
         const shown = named.slice(0, 3);
         const nameOf = id => (raw.vendors && raw.vendors.get(id)) || "Fournisseur sans nom";
+        // Les noms de fournisseurs sont saisis par l'utilisateur : insérés avec textContent uniquement.
+        const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
         let acc = 0;
-        const line = (r, rank) => {
-            acc += r.id ? r.n : 0;
-            const last = r.last ? MONTHS_LONG[r.last.getMonth()] + " " + r.last.getFullYear() : "–";
-            return `<li ${r.id ? `class="click" data-vendor="${esc(r.id)}"` : ""}>
-                <span class="rank">${rank}</span>
-                <div class="main"><div class="name">${r.id ? esc(nameOf(r.id)) : "Fournisseur non renseigné"}</div>
-                <div class="meta">${r.priced ? eur(r.spend / r.priced) + " en moyenne · " : ""}${r.buys.size} achat${r.buys.size > 1 ? "s" : ""} · dernier : ${last}</div></div>
-                <div class="right"><b>${f0(r.n)}</b> bout.<div class="meta">${pct(r.n / tot)}${r.id ? ` · cumul ${pct(acc / tot)}` : ""}</div></div></li>`;
-        };
-        $("vendTable").innerHTML = shown.length ? `<ul class="vlist">${shown.map((r, i) => line(r, i + 1)).join("")}</ul>` : `<p class="muted small">Aucun fournisseur renseigné sur la période.</p>`;
+        const ul = el("ul", "vlist");
+        shown.forEach((r, i) => {
+            acc += r.n;
+            const last = MONTHS_LONG[r.last.getMonth()] + " " + r.last.getFullYear();
+            const li = el("li", "click");
+            li.dataset.vendor = r.id;
+            const main = el("div", "main");
+            main.append(el("div", "name", nameOf(r.id)),
+                el("div", "meta", (r.priced ? eur(r.spend / r.priced) + " en moyenne · " : "") + r.buys.size + " achat" + (r.buys.size > 1 ? "s" : "") + " · dernier : " + last));
+            const right = el("div", "right");
+            right.append(el("b", "", f0(r.n)), document.createTextNode(" bout."), el("div", "meta", pct(r.n / tot) + " · cumul " + pct(acc / tot)));
+            li.append(el("span", "rank", String(i + 1)), main, right);
+            ul.append(li);
+        });
+        $("vendTable").replaceChildren(shown.length ? ul : el("p", "muted small", "Aucun fournisseur renseigné sur la période."));
         const top3 = sum(shown.map(r => r.n));
         $("vendNote").textContent = `Ensemble : ${pct(top3 / tot)} des bouteilles achetées${view.vend === "all" ? "" : " sur 12 mois"}, sur ${named.length} fournisseur${named.length > 1 ? "s" : ""} renseigné${named.length > 1 ? "s" : ""}${unnamed ? ` (${pct(unnamed.n / tot)} sans fournisseur)` : ""}.${isDemo ? "" : " Touche un fournisseur pour ouvrir sa fiche."}`;
     }
@@ -926,7 +935,7 @@
             $("traits").innerHTML = "";
         }
         renderRhythm(M); renderSeason(M); renderTypeSeason(M); renderOccasions(M); renderYoY(M); renderBuying(M);
-        $("footer").textContent = `Habitudes de buveur 0.2.0 · lecture seule, les données restent dans PLOC.`;
+        $("footer").textContent = `Habitudes de buveur 1.0.0 · lecture seule, les données restent dans PLOC.`;
     }
 
     // ---------- Interactions ----------
