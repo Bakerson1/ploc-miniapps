@@ -7,7 +7,7 @@
 <meta name="ploc:icon" content="stats">
 <meta name="description" content="Vos habitudes de consommation et d'achat dans la durée : changements de rythme, saisonnalité, comparaison d'une année sur l'autre, type de vin selon la saison, prix et profil d'achat, et profil de buveur qui en découle.">
 <meta name="author" content="Bakerson1">
-<meta name="ploc:version" content="0.1.0">
+<meta name="ploc:version" content="0.2.0">
 <meta name="ploc:category" content="dashboard">
 <meta name="ploc:permissions" content="read">
 <title>Habitudes de buveur</title>
@@ -78,6 +78,18 @@
     #tip { position: fixed; z-index: 10; pointer-events: none; background: var(--text); color: var(--bg); font-size: .8rem;
            padding: 6px 8px; border-radius: 6px; max-width: 220px; line-height: 1.3; opacity: 0; transition: opacity .1s; }
     [data-tip] { cursor: pointer; }
+    .linkbtn { font: inherit; font-size: .85rem; background: none; border: 0; color: var(--accent); font-weight: 600; padding: 8px 0; cursor: pointer; min-height: 36px; }
+    ul.vlist { list-style: none; margin: 0; padding: 0; }
+    ul.vlist li { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: .9rem; }
+    ul.vlist li:last-child { border-bottom: 0; }
+    ul.vlist li.click { cursor: pointer; }
+    ul.vlist li.click .name { color: var(--accent); }
+    ul.vlist .rank { width: 16px; color: var(--muted); flex: none; }
+    ul.vlist .main { flex: 1; min-width: 0; } ul.vlist .name { font-weight: 600; }
+    ul.vlist .meta { font-size: .78rem; color: var(--muted); margin-top: 2px; }
+    ul.vlist .right { text-align: right; flex: none; }
+    table.nw { white-space: nowrap; }
+    td.num, th.num { text-align: right; }
 </style>
 </head>
 <body>
@@ -122,6 +134,15 @@
             <details><summary>Voir les chiffres</summary><div class="scroll" id="typeSeasonTable"></div></details>
         </div>
 
+        <h2>Occasions de sortie</h2>
+        <div class="card">
+            <p class="small muted" id="occNote"></p>
+            <div id="occChart"></div>
+            <ul class="breaks" id="occInsights"></ul>
+            <details><summary>Par année</summary><div class="scroll" id="occYears"></div></details>
+            <details><summary>Par saison</summary><div class="scroll" id="occSeasons"></div></details>
+        </div>
+
         <h2>D'une année sur l'autre</h2>
         <div class="card">
             <div class="seg" id="yoySeg">
@@ -134,7 +155,14 @@
         <h2>Profil d'achat</h2>
         <div class="card">
             <div class="kpis" id="buyKpis"></div>
-            <h3>Prix moyen payé par bouteille</h3>
+            <h3>Fournisseurs</h3>
+            <div class="seg" id="vendSeg">
+                <button data-v="all" class="on">Tout l'historique</button><button data-v="12">12 derniers mois</button>
+            </div>
+            <div class="scroll" id="vendTable"></div>
+            <button class="linkbtn" id="vendMore" hidden>Afficher tous les fournisseurs</button>
+            <p class="small muted" id="vendNote" style="margin-top:6px"></p>
+            <h3 style="margin-top:16px">Prix moyen payé par bouteille</h3>
             <div id="priceChart"></div>
             <p class="small muted" id="priceNote" style="margin-top:6px"></p>
             <details><summary>Voir les chiffres</summary><div class="scroll" id="priceTable"></div></details>
@@ -188,6 +216,8 @@
     ];
     const OCC = { NONE: 0, ENJOY: 1, PARTY: 2, GIFT: 4, SALE: 8, LOST: 16, VINDREDI: 32, BECAUSE: 64, INVENTORY: 128, COVID: 200 };
     const DRINK_OCC = new Set([OCC.NONE, OCC.ENJOY, OCC.PARTY, OCC.VINDREDI, OCC.BECAUSE, OCC.COVID]);
+    const OCC_LABELS = { 0: "Sans occasion", 1: "Plaisir", 2: "Fête", 4: "Cadeau offert", 8: "Vente", 16: "Perte", 32: "Vindredi", 64: "Sans raison", 128: "Inventaire", 200: "Covid" };
+    const occLabel = k => OCC_LABELS[k] || "Autre (" + k + ")";
 
     const $ = id => document.getElementById(id);
     const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -205,13 +235,15 @@
     const mLabel = i => MONTHS[((i % 12) + 12) % 12] + " " + Math.floor(i / 12);
     const mLabelLong = i => MONTHS_LONG[((i % 12) + 12) % 12] + " " + Math.floor(i / 12);
     const sum = a => a.reduce((s, x) => s + x, 0);
+    const M_now = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    const median = arr => { const s = arr.slice().sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)] : null; };
     const mean = a => a.length ? sum(a) / a.length : 0;
 
     let isDemo = false;
     let raw = null;               // { orders, wines }
     let settings = { giftsAsDrunk: false };
     let model = null;
-    const view = { rhythm: "drunk", season: "drunk", yoy: "drunk" };
+    const view = { rhythm: "drunk", season: "drunk", yoy: "drunk", vend: "all", vendAll: false };
 
     // ---------- Type de vin ----------
 
@@ -239,9 +271,9 @@
     }
 
     async function loadFromPloc() {
-        const [orders, wines, colors, appellations, regions] = await Promise.all([
+        const [orders, wines, colors, appellations, regions, vendors] = await Promise.all([
             sdk.cellar.order.getAll(), sdk.cellar.wine.getAll(),
-            names(sdk.cellar.color), names(sdk.cellar.appellation), names(sdk.cellar.region)
+            names(sdk.cellar.color), names(sdk.cellar.appellation), names(sdk.cellar.region), names(sdk.cellar.vendor)
         ]);
         const wineMap = new Map();
         wines.toArray().forEach(w => wineMap.set(w.id, {
@@ -252,6 +284,7 @@
         }));
         return {
             wines: wineMap,
+            vendors,
             orders: orders.toArray().map(o => ({
                 wineId: o.wineId || null, vendorId: o.vendorId || null,
                 date: o.date instanceof Date && !isNaN(o.date) ? o.date : null,
@@ -276,6 +309,7 @@
         for (let i = 0; i < 40; i++) types.forEach(t => pool[t].push(newWine(t, y0 - 12 + Math.floor(rnd() * 14), 10 + Math.round(rnd() * 40))));
         const seasonal = [0.8, 0.7, 0.85, 0.9, 1, 1.05, 1.2, 1.1, 0.9, 0.9, 1.15, 2.1];
         const vendors = ["v1", "v2", "v3", "v4", "v5"];
+        const vendorNames = new Map([["v1", "Foire aux vins (hypermarché)"], ["v2", "Caviste du quartier"], ["v3", "Domaine en direct"], ["v4", "Site de vente en ligne"], ["v5", "Salon des vignerons"]]);
         for (let mi = y0 * 12 + 2; mi < mIndex(now); mi++) {
             const y = Math.floor(mi / 12), m = mi % 12;
             const base = mi < 2024 * 12 + 6 ? 3.2 : 5.6;
@@ -287,7 +321,8 @@
                         : winter ? (r < .65 ? "rouge" : r < .78 ? "blanc" : r < .92 ? "eff" : "liq")
                         : (r < .55 ? "rouge" : r < .8 ? "blanc" : r < .9 ? "rose" : r < .97 ? "eff" : "liq");
                 const p = pool[t];
-                const occ = m === 11 && rnd() < .5 ? OCC.PARTY : rnd() < .08 ? OCC.GIFT : rnd() < .2 ? OCC.VINDREDI : OCC.ENJOY;
+                const r2 = rnd();
+                const occ = (m === 11 || m === 0) && r2 < .5 ? OCC.PARTY : r2 < .1 ? OCC.PARTY : r2 < .17 ? OCC.GIFT : r2 < .35 ? OCC.VINDREDI : r2 < .45 ? OCC.BECAUSE : r2 < .55 ? OCC.NONE : r2 < .56 ? OCC.LOST : OCC.ENJOY;
                 orders.push({ wineId: p[Math.floor(rnd() * p.length)], vendorId: null, date: new Date(y, m, 1 + Math.floor(rnd() * 27)), purchases: 0, consumptions: 1, unitPrice: null, amount: null, occasion: occ });
             }
             // Achats : foire aux vins (sept.-oct.), primeurs (juin), quelques achats au fil de l'eau.
@@ -304,7 +339,14 @@
         }
         [...wines.values()].forEach((w, i) => { w.bottles = i % 3 === 0 ? 2 + (i % 5) : 0; });
         orders.push({ wineId: "w1", vendorId: null, date: new Date(y0, 1, 1), purchases: 180, consumptions: 0, unitPrice: null, amount: null, occasion: OCC.INVENTORY });
-        return { wines, orders };
+        // Les bouteilles de fête sont choisies plus chères : on les fait pointer vers les vins les plus chers du type.
+        orders.forEach(o => {
+            if (o.occasion !== OCC.PARTY) return;
+            const w = wines.get(o.wineId); if (!w) return;
+            const better = pool[w.type].filter(id => wines.get(id).estimatePrice > 35);
+            if (better.length) o.wineId = better[Math.floor(rnd() * better.length)];
+        });
+        return { wines, orders, vendors: vendorNames };
     }
 
     // ---------- Calcul ----------
@@ -425,7 +467,43 @@
         });
 
         const stock = sum([...raw.wines.values()].map(w => w.bottles || 0));
-        return { now, lastFull, drunk, bought, undated, D, B, seasonByType, ts, typeTotal, years, ages, buyYears, stock };
+
+        // Valeur d'une bouteille : estimation de la fiche, sinon dernier prix d'achat connu.
+        const lastPrice = new Map();
+        dated.filter(o => o.purchases > 0).sort((a, b) => a.date - b.date).forEach(o => { const p = unitPriceOf(o); if (p) lastPrice.set(o.wineId, p); });
+        const valueOf = id => { const w = raw.wines.get(id); return (w && w.estimatePrice) || lastPrice.get(id) || null; };
+
+        // Occasions : toutes les sorties datées (bues ou non).
+        const exits = dated.filter(o => o.consumptions > 0 && o.occasion !== OCC.INVENTORY);
+        const occ = {};
+        exits.forEach(o => {
+            const k = o.occasion;
+            const r = occ[k] = occ[k] || { key: k, n: 0, years: {}, seasons: [0, 0, 0, 0], values: [], ages: [] };
+            r.n += o.consumptions;
+            const y = o.date.getFullYear(); r.years[y] = (r.years[y] || 0) + o.consumptions;
+            r.seasons[SEASONS.findIndex(s => s.months.includes(o.date.getMonth()))] += o.consumptions;
+            const v = valueOf(o.wineId); if (v) for (let i = 0; i < o.consumptions; i++) r.values.push(v);
+            const w = raw.wines.get(o.wineId);
+            if (w && w.vintage) { const a = y - w.vintage; if (a >= 0 && a < 80) for (let i = 0; i < o.consumptions; i++) r.ages.push(a); }
+        });
+
+        // Fournisseurs.
+        const cut12 = new Date(M_now(now)); cut12.setMonth(cut12.getMonth() - 12);
+        const vendorStats = period => {
+            const m = new Map();
+            bought.filter(o => period === "all" || o.date >= cut12).forEach(o => {
+                const k = o.vendorId || "";
+                const r = m.get(k) || { id: k, n: 0, priced: 0, spend: 0, last: null, buys: new Set() };
+                r.n += o.purchases;
+                const p = unitPriceOf(o); if (p) { r.priced += o.purchases; r.spend += p * o.purchases; }
+                if (!r.last || o.date > r.last) r.last = o.date;
+                r.buys.add(o.date.toDateString());
+                m.set(k, r);
+            });
+            return [...m.values()].sort((a, b) => b.n - a.n);
+        };
+
+        return { now, lastFull, drunk, bought, undated, D, B, seasonByType, ts, typeTotal, years, ages, buyYears, stock, occ, exits, vendorStats };
     }
 
     // ---------- Profil ----------
@@ -467,7 +545,7 @@
             else if (summer >= 1.25) { seasonal = "buveur d'été"; traits.push({ t: "Buveur d'été", e: `Juin à août : ${pct(summer - 1)} de plus qu'un mois moyen.` }); }
             else if (winter >= 1.25) { seasonal = "buveur d'hiver"; traits.push({ t: "Buveur d'hiver", e: `Décembre à février : ${pct(winter - 1)} de plus qu'un mois moyen.` }); }
             else if (cv < 0.2) traits.push({ t: "Régulier toute l'année", e: `Les mois varient peu autour de la moyenne (écart type ${pct(cv)}).` });
-            else traits.push({ t: "Pic en " + MONTHS_LONG[peak], e: `${MONTHS_LONG[peak]} pèse ${f1(idx[peak])} fois un mois moyen.` });
+            else traits.push({ t: "Pic en " + MONTHS_LONG[peak], e: `${MONTHS_LONG[peak][0].toUpperCase() + MONTHS_LONG[peak].slice(1)} pèse ${f1(idx[peak])} fois un mois moyen.` });
         }
 
         // Saisons et types.
@@ -490,6 +568,21 @@
             const med = sorted[Math.floor(sorted.length / 2)];
             const label = med >= 10 ? "Patient" : med >= 5 ? "Attend raisonnablement" : "Boit jeune";
             traits.push({ t: label, e: `Âge médian du vin à la dégustation : ${f0(med)} ans (${f0(M.ages.length)} bouteilles millésimées).` });
+        }
+
+        // Occasions.
+        const drinkOcc = Object.values(M.occ).filter(r => DRINK_OCC.has(r.key));
+        const nOcc = sum(drinkOcc.map(r => r.n));
+        if (nOcc >= 20) {
+            const daily = sum(drinkOcc.filter(r => [OCC.NONE, OCC.ENJOY, OCC.BECAUSE, OCC.VINDREDI].includes(r.key)).map(r => r.n));
+            const party = M.occ[OCC.PARTY], base = M.occ[OCC.ENJOY];
+            const pv = party && party.values.length >= 5 ? median(party.values) : null, bv = base && base.values.length >= 5 ? median(base.values) : null;
+            if (pv && bv && pv / bv >= 1.4)
+                traits.push({ t: "Garde le meilleur pour les fêtes", e: `Bouteille médiane ouverte pour une fête : ${eur(pv)}, contre ${eur(bv)} pour le plaisir.` });
+            else if (daily / nOcc >= 0.7)
+                traits.push({ t: "Buveur du quotidien", e: `${pct(daily / nOcc)} des bouteilles bues sans occasion particulière (Plaisir, Vindredi, Sans raison, aucune).` });
+            else if (party)
+                traits.push({ t: "Buveur de convivialité", e: `${pct(party.n / nOcc)} des bouteilles bues lors d'une fête.` });
         }
 
         // Achats / conso.
@@ -678,6 +771,90 @@
             : `Depuis le 1er janvier : <b>${f0(ytd)}</b> bouteilles ${key === "drunk" ? "bues" : "achetées"}.`;
     }
 
+    function renderOccasions(M) {
+        const rows = Object.values(M.occ).sort((a, b) => b.n - a.n);
+        const tot = sum(rows.map(r => r.n));
+        if (!tot) { $("occChart").innerHTML = `<p class="muted small">Aucune sortie datée.</p>`; ["occInsights", "occYears", "occSeasons"].forEach(id => $(id).innerHTML = ""); $("occNote").textContent = ""; return; }
+        const giftCounted = settings.giftsAsDrunk;
+        $("occNote").textContent = `Toutes les sorties datées (${f0(tot)} bouteilles), y compris celles qui ne comptent pas comme bues (grisées).`;
+        const rowH = 22, gap = 8, left = 104, right = 74, plotW = W - left - right;
+        const max = Math.max(...rows.map(r => r.n));
+        let g = "";
+        rows.forEach((r, i) => {
+            const y = i * (rowH + gap), w = Math.max(2, r.n / max * plotW);
+            const counted = DRINK_OCC.has(r.key) || (r.key === OCC.GIFT && giftCounted);
+            const med = r.values.length >= 3 ? median(r.values) : null;
+            g += `<text class="lbl" x="0" y="${y + rowH / 2 + 4}">${esc(occLabel(r.key))}</text>`;
+            g += `<rect x="${left}" y="${y}" width="${w}" height="${rowH}" rx="4" style="fill:${css("--accent")};opacity:${counted ? 1 : .35}"/>`;
+            g += `<text class="lbl" x="${left + w + 5}" y="${y + rowH / 2 + 4}">${f0(r.n)} · ${pct(r.n / tot)}</text>`;
+            g += `<rect x="0" y="${y}" width="${W}" height="${rowH}" fill="transparent" data-tip="${esc(`${occLabel(r.key)} : ${f0(r.n)} bouteilles (${pct(r.n / tot)})${med ? ` · bouteille médiane ${eur(med)}` : ""}${r.ages.length >= 3 ? ` · ${f0(median(r.ages))} ans d'âge médian` : ""}${counted ? "" : " · non comptée comme bue"}`)}"/>`;
+        });
+        $("occChart").innerHTML = `<svg viewBox="0 0 ${W} ${rows.length * (rowH + gap)}" role="img" aria-label="Bouteilles sorties par occasion">${g}</svg>`;
+
+        // Ce qu'on ouvre selon l'occasion, et comment ça évolue.
+        const lis = [];
+        const priced = rows.filter(r => r.values.length >= 5 && DRINK_OCC.has(r.key));
+        if (priced.length >= 2) {
+            const s = priced.map(r => ({ r, v: median(r.values) })).sort((a, b) => b.v - a.v);
+            lis.push(`<li>Bouteilles les plus chères pour : <b>${esc(occLabel(s[0].r.key))}</b> (médiane ${eur(s[0].v)}). Les moins chères pour : <b>${esc(occLabel(s[s.length - 1].r.key))}</b> (${eur(s[s.length - 1].v)}).</li>`);
+        }
+        const aged = rows.filter(r => r.ages.length >= 5 && DRINK_OCC.has(r.key));
+        if (aged.length >= 2) {
+            const s = aged.map(r => ({ r, a: median(r.ages) })).sort((a, b) => b.a - a.a);
+            if (s[0].a - s[s.length - 1].a >= 2) lis.push(`<li>Vins les plus vieux pour : <b>${esc(occLabel(s[0].r.key))}</b> (${f0(s[0].a)} ans d'âge médian), les plus jeunes pour : <b>${esc(occLabel(s[s.length - 1].r.key))}</b> (${f0(s[s.length - 1].a)} ans).</li>`);
+        }
+        const years = [...new Set(rows.flatMap(r => Object.keys(r.years).map(Number)))].sort();
+        const full = years.filter(y => y < M.now.getFullYear());
+        if (full.length >= 2) {
+            const y1 = full[full.length - 2], y2 = full[full.length - 1];
+            const t1 = sum(rows.map(r => r.years[y1] || 0)), t2 = sum(rows.map(r => r.years[y2] || 0));
+            let best = null;
+            rows.forEach(r => { if (r.n < 10 || !t1 || !t2) return; const d = (r.years[y2] || 0) / t2 - (r.years[y1] || 0) / t1; if (!best || Math.abs(d) > Math.abs(best.d)) best = { r, d }; });
+            if (best && Math.abs(best.d) >= 0.05)
+                lis.push(`<li>Plus forte évolution entre ${y1} et ${y2} : <b>${esc(occLabel(best.r.key))}</b>, de ${pct((best.r.years[y1] || 0) / t1)} à ${pct((best.r.years[y2] || 0) / t2)} des sorties.</li>`);
+        }
+        const seasonTot = [0, 1, 2, 3].map(i => sum(rows.map(r => r.seasons[i])));
+        let peak = null;
+        rows.forEach(r => { if (r.n < 10) return; r.seasons.forEach((v, i) => { const idx = seasonTot[i] ? (v / seasonTot[i]) / (r.n / tot) : 0; if (!peak || idx > peak.idx) peak = { r, i, idx }; }); });
+        if (peak && peak.idx >= 1.4)
+            lis.push(`<li><b>${esc(occLabel(peak.r.key))}</b> pèse ${f1(peak.idx)} fois plus en ${SEASONS[peak.i].label.toLowerCase()} que sur l'année.</li>`);
+        $("occInsights").innerHTML = lis.join("");
+
+        const ys = years.slice(-6);
+        $("occYears").innerHTML = `<table><tr><th>Occasion</th>${ys.map(y => `<th class="num">${y}${y === M.now.getFullYear() ? "*" : ""}</th>`).join("")}</tr>${
+            rows.map(r => `<tr><td>${esc(occLabel(r.key))}</td>${ys.map(y => `<td class="num">${r.years[y] || "·"}</td>`).join("")}</tr>`).join("")}
+            <tr><td><b>Total</b></td>${ys.map(y => `<td class="num"><b>${f0(sum(rows.map(r => r.years[y] || 0)))}</b></td>`).join("")}</tr></table>
+            <p class="small muted">* année en cours.</p>`;
+        $("occSeasons").innerHTML = `<table class="nw"><tr><th>Occasion</th>${SEASONS.map(s => `<th class="num">${s.label}</th>`).join("")}<th class="num">Bout. méd.</th><th class="num">Âge méd.</th></tr>${
+            rows.map(r => `<tr><td>${esc(occLabel(r.key))}</td>${r.seasons.map(v => `<td class="num">${v || "·"}</td>`).join("")}<td class="num">${r.values.length ? eur(median(r.values)) : "–"}</td><td class="num">${r.ages.length ? f0(median(r.ages)) + " ans" : "–"}</td></tr>`).join("")}</table>
+            <p class="small muted">Bout. méd. : valeur médiane de la bouteille ouverte (estimation de la fiche, sinon dernier prix d'achat). Âge méd. : âge médian du vin.</p><p hidden> de la fiche, sinon dernier prix d'achat connu.</p>`;
+    }
+
+    function renderVendors(M) {
+        const list = M.vendorStats(view.vend);
+        const tot = sum(list.map(r => r.n));
+        if (!tot) { $("vendTable").innerHTML = `<p class="muted small">Aucun achat sur la période.</p>`; $("vendMore").hidden = true; $("vendNote").textContent = ""; return; }
+        const named = list.filter(r => r.id);
+        const unnamed = list.find(r => !r.id);
+        const shown = view.vendAll ? named : named.slice(0, 10);
+        const nameOf = id => (raw.vendors && raw.vendors.get(id)) || "Fournisseur sans nom";
+        let acc = 0;
+        const line = (r, rank) => {
+            acc += r.id ? r.n : 0;
+            const last = r.last ? MONTHS_LONG[r.last.getMonth()] + " " + r.last.getFullYear() : "–";
+            return `<li ${r.id ? `class="click" data-vendor="${esc(r.id)}"` : ""}>
+                <span class="rank">${rank}</span>
+                <div class="main"><div class="name">${r.id ? esc(nameOf(r.id)) : "Fournisseur non renseigné"}</div>
+                <div class="meta">${r.priced ? eur(r.spend / r.priced) + " en moyenne · " : ""}${r.buys.size} achat${r.buys.size > 1 ? "s" : ""} · dernier : ${last}</div></div>
+                <div class="right"><b>${f0(r.n)}</b> bout.<div class="meta">${pct(r.n / tot)}${r.id ? ` · cumul ${pct(acc / tot)}` : ""}</div></div></li>`;
+        };
+        $("vendTable").innerHTML = `<ul class="vlist">${shown.map((r, i) => line(r, i + 1)).join("")}${unnamed ? line(unnamed, "") : ""}</ul>`;
+        $("vendMore").hidden = named.length <= 10 || view.vendAll;
+        $("vendMore").textContent = `Afficher les ${named.length} fournisseurs`;
+        const top3 = sum(named.slice(0, 3).map(r => r.n));
+        $("vendNote").textContent = `Les 3 premiers fournisseurs renseignés font ${pct(top3 / tot)} des bouteilles achetées${view.vend === "all" ? "" : " sur 12 mois"}.${isDemo ? "" : " Touche un fournisseur pour ouvrir sa fiche."}`;
+    }
+
     function renderBuying(M) {
         const ys = Object.keys(M.buyYears).map(Number).sort();
         if (!ys.length) { $("buyKpis").innerHTML = `<p class="muted small">Aucun achat daté hors inventaire.</p>`; $("priceChart").innerHTML = ""; $("priceTable").innerHTML = ""; $("priceNote").textContent = ""; return; }
@@ -694,7 +871,8 @@
             kpi("Bouteilles par achat", f1(tot / days), `${f0(days)} jours d'achat, ${f0(tot)} bouteilles`) +
             kpi("Achats en sept.-oct.", pct(tot ? autumn / tot : 0), "foires aux vins (16,7 % si réparti)") +
             kpi("Achats jeunes", withV ? pct(young / withV) : "–", "millésime de l'année ou n−1, primeurs compris") +
-            kpi("3 premiers fournisseurs", vTot ? pct(top3 / vTot) : "–", vTot ? `${Object.keys(vend).length} fournisseurs renseignés` : "fournisseur non renseigné");
+            kpi("3 premiers fournisseurs", vTot ? pct(top3 / vTot) : "–", vTot ? `${Object.keys(vend).length} fournisseurs renseignés, détail ci-dessous` : "fournisseur non renseigné");
+        renderVendors(M);
 
         const priced = ys.filter(y => M.buyYears[y].priced > 0);
         const H = 110, top = 14, left = 30, bottom = 18, plotW = W - left;
@@ -715,7 +893,6 @@
             const cagr = n > 0 && a > 0 ? Math.pow(b / a, 1 / n) - 1 : 0;
             $("priceNote").textContent = `De ${priced[0]} à ${priced[priced.length - 1]} : ${eur(a)} → ${eur(b)}, soit ${signPct(cagr)} par an en moyenne. Moyenne pondérée par le nombre de bouteilles ; un gros achat isolé peut la tirer.`;
         } else $("priceNote").textContent = "Moyenne pondérée par le nombre de bouteilles.";
-        const median = arr => { const s = arr.slice().sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)] : null; };
         $("priceTable").innerHTML = `<table><tr><th>Année</th><th>Bouteilles</th><th>Prix moyen</th><th>Médian</th><th>Jeunes</th><th>Sept.-oct.</th></tr>${
             ys.map(y => { const r = M.buyYears[y]; return `<tr><td>${y}</td><td>${f0(r.bottles)}</td><td>${r.priced ? eur(r.spend / r.priced) : "–"}</td><td>${r.prices.length ? eur(median(r.prices)) : "–"}</td><td>${r.withVintage ? pct(r.young / r.withVintage) : "–"}</td><td>${pct(r.autumn / r.bottles)}</td></tr>`; }).join("")}</table>`;
     }
@@ -751,8 +928,8 @@
             $("headline").textContent = "Pas encore de sorties saisies : le profil de buveur apparaîtra avec tes premières consommations.";
             $("traits").innerHTML = "";
         }
-        renderRhythm(M); renderSeason(M); renderTypeSeason(M); renderYoY(M); renderBuying(M);
-        $("footer").textContent = `Habitudes de buveur 0.1.0 · lecture seule, les données restent dans PLOC.`;
+        renderRhythm(M); renderSeason(M); renderTypeSeason(M); renderOccasions(M); renderYoY(M); renderBuying(M);
+        $("footer").textContent = `Habitudes de buveur 0.2.0 · lecture seule, les données restent dans PLOC.`;
     }
 
     // ---------- Interactions ----------
@@ -793,6 +970,12 @@
         bindSeg("rhythmSeg", "rhythm", renderRhythm);
         bindSeg("seasonSeg", "season", renderSeason);
         bindSeg("yoySeg", "yoy", renderYoY);
+        bindSeg("vendSeg", "vend", m => { view.vendAll = false; renderVendors(m); });
+        $("vendMore").addEventListener("click", () => { view.vendAll = true; renderVendors(model); });
+        $("vendTable").addEventListener("click", e => {
+            const tr = e.target.closest("li[data-vendor]");
+            if (tr && !isDemo && tr.dataset.vendor) sdk.ui.openVendor({ id: tr.dataset.vendor });
+        });
         if (typeof sdk === "undefined") {
             isDemo = true;
             $("demo").hidden = false;
