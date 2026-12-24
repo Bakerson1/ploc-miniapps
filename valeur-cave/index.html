@@ -7,7 +7,7 @@
 <meta name="ploc:icon" content="value">
 <meta name="description" content="Valeur de la cave à la cote iDealwine importée et datée, sinon au prix estimé, sinon au prix d'achat. Source par vin, hausses et baisses, vins les plus chers, historique.">
 <meta name="author" content="Bakerson1">
-<meta name="ploc:version" content="0.2.1">
+<meta name="ploc:version" content="0.2.2">
 <meta name="ploc:category" content="dashboard">
 <meta name="ploc:permissions" content="write">
 <title>Valeur de ma cave</title>
@@ -88,6 +88,11 @@
     button { font: inherit; border: 0; border-radius: 8px; padding: 10px 14px; cursor: pointer; background: var(--accent); color: #fff; min-height: 44px; }
     button.secondary { background: var(--chip); color: var(--text); }
     button:disabled { opacity: .5; cursor: default; }
+    /* Le champ fichier est touché directement (pas de clic simulé, refusé par certaines webviews). */
+    .filebtn { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; text-align: center;
+               flex: 1 1 45%; border-radius: 8px; padding: 10px 14px; background: var(--accent); color: #fff; min-height: 44px; cursor: pointer; }
+    .filebtn input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 100px; }
+    .filebtn.disabled { opacity: .5; pointer-events: none; }
     .more { width: 100%; margin-top: 10px; }
     .actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
     .actions button { flex: 1 1 45%; }
@@ -130,13 +135,14 @@
     <div class="card">
         <p class="small" id="importStatus" style="margin-top:0"></p>
         <div class="actions">
-            <button id="importBtn">Importer l'export iDealwine</button>
+            <label class="filebtn" id="importBtn">Importer l'export iDealwine
+                <input type="file" id="fileInput" accept=".csv,text/csv,text/comma-separated-values,text/plain,application/vnd.ms-excel">
+            </label>
             <button class="secondary" id="helpBtn">Comment obtenir ce fichier ?</button>
         </div>
-        <input type="file" id="fileInput" accept=".csv,text/csv,text/plain" hidden>
         <details style="margin-top:10px">
             <summary>Coller le contenu du fichier</summary>
-            <p class="small muted">Si le bouton n'ouvre pas tes fichiers sur ce téléphone, ouvre l'export dans un éditeur de texte, copie tout et colle-le ici.</p>
+            <p class="small muted">Si le bouton n'ouvre pas tes fichiers sur cet appareil : ouvre l'export (Fichiers, Bloc-notes…), sélectionne tout, copie et colle ici.</p>
             <textarea id="pasteArea" placeholder="Pays/Région;Appellation;Quantité;…"></textarea>
             <div class="actions"><button class="secondary" id="pasteBtn">Importer le texte collé</button></div>
         </details>
@@ -226,7 +232,7 @@
 
 <script>
 (() => {
-    const VERSION = "0.2.1";
+    const VERSION = "0.2.2";
     const SLUG = "valeur-cave";
     const HIST_KEY = SLUG + ".historique";
     const IMPORTS_KEY = SLUG + ".imports";           // liste des imports, sans les cotes
@@ -965,8 +971,11 @@
         $("more").addEventListener("click", () => { shown += PAGE_SIZE; renderList(); });
         $("moversMore").addEventListener("click", () => { moversShown += PAGE_SIZE; renderMovers(); });
         $("clearHist").addEventListener("click", () => busy($("clearHist"), clearHistory));
-        $("importBtn").addEventListener("click", () => $("fileInput").click());
-        $("fileInput").addEventListener("change", e => busy($("importBtn"), () => onFile(e)));
+        $("fileInput").addEventListener("change", async e => {
+            $("importBtn").classList.add("disabled");
+            try { await onFile(e); } catch (err) { await alertBox("Import impossible : " + (err && err.message || err)); }
+            finally { $("importBtn").classList.remove("disabled"); }
+        });
         $("pasteBtn").addEventListener("click", () => {
             const t = $("pasteArea").value;
             if (t.trim()) busy($("pasteBtn"), async () => { await runImport(t, "texte collé"); $("pasteArea").value = ""; });
