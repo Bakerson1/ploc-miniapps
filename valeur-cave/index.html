@@ -7,7 +7,7 @@
 <meta name="ploc:icon" content="value">
 <meta name="description" content="Valeur de la cave à la cote iDealwine importée et datée, sinon au prix estimé, sinon au prix d'achat. Source par vin, hausses et baisses, vins les plus chers, historique.">
 <meta name="author" content="Bakerson1">
-<meta name="ploc:version" content="0.2.0">
+<meta name="ploc:version" content="0.2.1">
 <meta name="ploc:category" content="dashboard">
 <meta name="ploc:permissions" content="write">
 <title>Valeur de ma cave</title>
@@ -214,7 +214,7 @@
         <ol>
             <li>la <b>cote iDealwine</b> du dernier import qui contient ce vin, avec sa date de valorisation ;</li>
             <li>à défaut, le <b>prix estimé</b> saisi sur la fiche vin ;</li>
-            <li>à défaut, le <b>prix d'achat moyen</b> de ses commandes (moyenne pondérée par le nombre de bouteilles) ;</li>
+            <li>à défaut, le <b>prix d'achat moyen</b> de ses commandes : prix unitaire, sinon montant ÷ bouteilles, moyenne pondérée par le nombre de bouteilles ;</li>
             <li>sinon 0, et le vin apparaît dans « Sans aucune valeur ».</li>
         </ol>
         <p>Hausses et baisses : valeur unitaire (cote iDealwine, sinon prix estimé) comparée au prix d'achat moyen, pour les vins qui ont les deux. Le prix d'achat saisi dans la cave virtuelle iDealwine n'est pas utilisé : seul celui de PLOC compte.</p>
@@ -226,7 +226,7 @@
 
 <script>
 (() => {
-    const VERSION = "0.2.0";
+    const VERSION = "0.2.1";
     const SLUG = "valeur-cave";
     const HIST_KEY = SLUG + ".historique";
     const IMPORTS_KEY = SLUG + ".imports";           // liste des imports, sans les cotes
@@ -321,12 +321,14 @@
         // Prix d'achat moyen pondéré par vin, dans la devise de la cave.
         const buys = new Map();
         orders.forEach(o => {
-            if (!o.wineId || !(o.purchases > 0) || !(o.unitPrice > 0)) return;
+            // Prix unitaire saisi, sinon montant total ÷ bouteilles (comme la mini-app Habitudes).
+            const unit = o.unitPrice > 0 ? o.unitPrice : (o.amount > 0 && o.purchases > 0 ? o.amount / o.purchases : 0);
+            if (!o.wineId || !(o.purchases > 0) || !(unit > 0)) return;
             const c = isoCurrency(o.currency);
             if (c && c !== currency) { foreignOrders++; return; }
             const b = buys.get(o.wineId) || { qty: 0, amount: 0 };
             b.qty += o.purchases;
-            b.amount += o.purchases * o.unitPrice;
+            b.amount += o.purchases * unit;
             buys.set(o.wineId, b);
         });
 
