@@ -7,7 +7,7 @@
 <meta name="ploc:icon" content="value">
 <meta name="description" content="Valeur de la cave à la cote iDealwine importée et datée, sinon au prix estimé, sinon au prix d'achat. Source par vin, hausses et baisses, vins les plus chers, historique.">
 <meta name="author" content="Bakerson1">
-<meta name="ploc:version" content="0.2.2">
+<meta name="ploc:version" content="0.2.3">
 <meta name="ploc:category" content="dashboard">
 <meta name="ploc:permissions" content="write">
 <title>Valeur de ma cave</title>
@@ -228,11 +228,15 @@
         <p><b>Devise</b> : celle de la cave. Les achats saisis dans une autre devise ne sont pas convertis et sont exclus du prix d'achat moyen. Les cotes iDealwine sont en euros.</p>
         <p style="margin-bottom:0">Un chiffrage est enregistré à chaque ouverture (un par jour, le dernier de la journée remplace le précédent). Historique et imports sont gardés dans le stockage de la mini-app, synchronisé avec la cave.</p>
     </div>
+    <details class="card small" id="diagBox" style="margin-top:12px" hidden>
+        <summary>Diagnostic des prix (à envoyer en cas de doute)</summary>
+        <ul id="diag" style="padding-left:18px"></ul>
+    </details>
     <p class="small muted" id="footer"></p>
 
 <script>
 (() => {
-    const VERSION = "0.2.2";
+    const VERSION = "0.2.3";
     const SLUG = "valeur-cave";
     const HIST_KEY = SLUG + ".historique";
     const IMPORTS_KEY = SLUG + ".imports";           // liste des imports, sans les cotes
@@ -279,6 +283,7 @@
     let history = [];     // [{date, value, cost, bottles, idealwine, estime, achat, aucune, b_*}]
     let imports = [];     // [{date, importedAt, file, lines, n, byName, noCote, unmatched, cotes}]
     let foreignOrders = 0;
+    let diag = null;      // comptages bruts pour vérifier d'où viennent les prix
     let tab = "sansIdw";
     let shown = PAGE_SIZE;
     let moversShown = PAGE_SIZE;
@@ -323,6 +328,22 @@
         const appellations = await mapById(sdk.cellar.appellation);
         const colors = await mapById(sdk.cellar.color);
         const formats = await mapById(sdk.cellar.bottleFormat);
+
+        const inStock = new Set(list.map(w => w.id));
+        const fieldsOf = o => Object.keys(o).filter(k => !k.startsWith("_") && typeof o[k] !== "function");
+        diag = {
+            orders: orders.length,
+            withPurchases: orders.filter(o => o.purchases > 0).length,
+            withUnitPrice: orders.filter(o => o.purchases > 0 && o.unitPrice > 0).length,
+            withAmount: orders.filter(o => o.purchases > 0 && o.amount > 0).length,
+            withWine: orders.filter(o => o.purchases > 0 && o.wineId).length,
+            inStockWithOrder: new Set(orders.filter(o => o.purchases > 0 && inStock.has(o.wineId)).map(o => o.wineId)).size,
+            winesInStock: list.length,
+            withEstimate: list.filter(w => w.estimatePrice > 0).length,
+            currency: (info && info.currency) || "—",
+            orderFields: orders[0] ? fieldsOf(orders[0]).join(", ") : "—",
+            wineFields: list[0] ? fieldsOf(list[0]).join(", ") : "—"
+        };
 
         // Prix d'achat moyen pondéré par vin, dans la devise de la cave.
         const buys = new Map();
@@ -1002,6 +1023,17 @@
         }
         if (!wines.length) { $("summary").textContent = "Aucune bouteille en stock. Ajoute des vins dans PLOC pour voir la valeur de ta cave."; return; }
         await renderAll(true);
+        if (diag) {
+            const ul = clear($("diag"));
+            [`${diag.orders} entrées et sorties de stock, dont ${diag.withPurchases} achats (quantité achetée > 0)`,
+             `achats avec prix unitaire : ${diag.withUnitPrice} · avec montant total : ${diag.withAmount} · rattachés à un vin : ${diag.withWine}`,
+             `vins en stock : ${diag.winesInStock} · avec au moins un achat : ${diag.inStockWithOrder} · avec un prix d'achat retenu : ${wines.filter(w => w.achat > 0).length}`,
+             `vins en stock avec un prix estimé : ${diag.withEstimate}`,
+             `devise de la cave : ${diag.currency}${foreignOrders ? ` · achats dans une autre devise : ${foreignOrders}` : ""}`,
+             `champs d'une commande : ${diag.orderFields}`,
+             `champs d'un vin : ${diag.wineFields}`].forEach(t => ul.append(el("li", null, t)));
+            $("diagBox").hidden = false;
+        }
         $("footer").textContent = "Version " + VERSION + " · montants en " + currency + ", sans conversion de devise.";
     }
 
