@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="ploc:name" content="Valeur de ma cave">
+<meta name="ploc:icon" content="value">
+<meta name="description" content="Valeur de la cave à la cote iDealwine importée et datée, sinon au prix estimé, sinon au prix d'achat. Source par vin, hausses et baisses, vins les plus chers, historique.">
+<meta name="author" content="Bakerson1">
+<meta name="ploc:version" content="0.2.0">
+<meta name="ploc:category" content="dashboard">
+<meta name="ploc:permissions" content="write">
+<title>Valeur de ma cave</title>
+<style>
+    :root { color-scheme: light dark; --bg: #f5f0eb; --card: #fff; --text: #2c2c2c; --muted: #777; --line: #eee;
+            --accent: #7b2d42; --chip: #ece3dc; --idw: #1565c0; --est: #2e7d32; --achat: #c26a00; --none: #b3261e; --cost: #8a8a8a; }
+    @media (prefers-color-scheme: dark) {
+        :root { --bg: #1c1a1b; --card: #2a2627; --text: #f1ecea; --muted: #a39b98; --line: #3a3435;
+                --accent: #d0657f; --chip: #3a3234; --idw: #64b5f6; --est: #81c784; --achat: #ffb74d; --none: #ff8a80; --cost: #9a9a9a; }
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { font-family: -apple-system, system-ui, Arial, sans-serif; margin: 0; padding: 16px;
+           padding-bottom: calc(20px + env(safe-area-inset-bottom)); background: var(--bg); color: var(--text); }
+    h1 { color: var(--accent); margin: 0 0 4px; font-size: 1.35rem; }
+    h2 { color: var(--accent); margin: 22px 0 8px; font-size: .8rem; text-transform: uppercase; letter-spacing: 1px; }
+    h3 { font-size: .85rem; margin: 0 0 6px; }
+    .muted { color: var(--muted); }
+    .small { font-size: .8rem; }
+    .subtitle { margin: 0 0 14px; font-size: .9rem; }
+    .card { background: var(--card); border-radius: 12px; padding: 14px; box-shadow: 0 2px 6px rgba(0,0,0,.08); }
+    .banner { background: var(--chip); border-radius: 10px; padding: 10px 12px; font-size: .85rem; margin-bottom: 12px; }
+    .warn { border-left: 4px solid var(--achat); }
+
+    .total { text-align: center; padding: 18px 14px; }
+    .total .value { font-size: 2rem; font-weight: 700; color: var(--accent); }
+    .total .sub { font-size: .85rem; color: var(--muted); margin-top: 4px; }
+    .split { display: flex; height: 10px; border-radius: 5px; overflow: hidden; margin-top: 12px; background: var(--chip); }
+    .split span { display: block; height: 100%; }
+    .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center; font-size: .75rem; margin-top: 8px; color: var(--muted); }
+    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+
+    table.seg { width: 100%; border-collapse: collapse; font-size: .85rem; margin-top: 12px; }
+    table.seg td, table.seg th { padding: 6px 4px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+    table.seg th { font-size: .72rem; color: var(--muted); font-weight: 600; }
+    table.seg td:first-child, table.seg th:first-child { text-align: left; white-space: normal; }
+    table.seg tr.tot td { font-weight: 700; border-bottom: 0; }
+    .pos { color: var(--est); } .neg { color: var(--none); }
+
+    .chart svg { width: 100%; height: auto; display: block; }
+    .chart .axis { stroke: var(--line); stroke-width: 1; }
+    .chart text { fill: var(--muted); font-size: 10px; }
+    .chart .l-value { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+    .chart .l-cost { fill: none; stroke: var(--cost); stroke-width: 1.5; stroke-dasharray: 4 3; }
+    .chart .p-value { fill: var(--accent); }
+    svg.spark { width: 70px; height: 22px; vertical-align: middle; flex: none; }
+    svg.spark path { fill: none; stroke: var(--idw); stroke-width: 1.5; }
+    svg.spark circle { fill: var(--idw); }
+
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+    .tab { background: var(--chip); color: var(--text); border: 2px solid transparent; border-radius: 18px; padding: 6px 12px;
+           font: inherit; font-size: .85rem; cursor: pointer; min-height: 44px; }
+    .tab.active { border-color: var(--accent); font-weight: 600; }
+
+    ul.list { list-style: none; margin: 0; padding: 0; }
+    ul.list > li { padding: 10px 0; border-bottom: 1px solid var(--line); }
+    ul.list > li:last-child { border-bottom: 0; }
+    .row { display: flex; gap: 10px; align-items: flex-start; width: 100%; background: none; color: inherit; padding: 0;
+           text-align: left; min-height: 44px; border-radius: 0; }
+    .bar { width: 4px; align-self: stretch; border-radius: 2px; flex: none; }
+    .bar.idealwine { background: var(--idw); } .bar.estime { background: var(--est); } .bar.achat { background: var(--achat); } .bar.aucune { background: var(--none); }
+    .main { flex: 1; min-width: 0; }
+    .name { font-weight: 600; }
+    .meta { font-size: .8rem; color: var(--muted); margin-top: 2px; }
+    .right { text-align: right; flex: none; font-size: .85rem; }
+    .right .amount { font-weight: 700; }
+    .tag { display: inline-block; font-size: .7rem; padding: 1px 6px; border-radius: 6px; background: var(--chip); margin-top: 3px; }
+    .tag.idealwine { color: var(--idw); } .tag.estime { color: var(--est); } .tag.achat { color: var(--achat); } .tag.aucune { color: var(--none); }
+    .rowActions { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 0 14px; }
+    .rowActions button { flex: 1 1 40%; padding: 6px 8px; font-size: .8rem; }
+
+    .movers { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    @media (min-width: 560px) { .movers { grid-template-columns: 1fr 1fr; } }
+    ol.top { margin: 0; padding-left: 20px; font-size: .85rem; }
+    ol.top li { padding: 5px 0; border-bottom: 1px solid var(--line); }
+    ol.top li:last-child { border-bottom: 0; }
+    .pct { float: right; font-weight: 700; margin-left: 8px; }
+
+    button { font: inherit; border: 0; border-radius: 8px; padding: 10px 14px; cursor: pointer; background: var(--accent); color: #fff; min-height: 44px; }
+    button.secondary { background: var(--chip); color: var(--text); }
+    button:disabled { opacity: .5; cursor: default; }
+    .more { width: 100%; margin-top: 10px; }
+    .actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .actions button { flex: 1 1 45%; }
+    .sortbar { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0 4px; }
+    .sortbar button { padding: 6px 10px; font-size: .8rem; }
+    .sortbar button.active { outline: 2px solid var(--accent); }
+    details summary { cursor: pointer; color: var(--accent); font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+    textarea { width: 100%; min-height: 90px; font: inherit; font-size: .8rem; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--text); padding: 8px; }
+    .report li { font-size: .8rem; padding: 3px 0; }
+    ol.steps li { margin-bottom: 6px; }
+    code { background: var(--chip); padding: 1px 5px; border-radius: 4px; font-size: .8rem; overflow-wrap: anywhere; }
+    .line { display: flex; gap: 8px; align-items: center; }
+    .line .main { min-width: 0; }
+    .num { font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+    <h1>💶 Valeur de ma cave</h1>
+    <p class="subtitle muted" id="summary">Chargement de la cave…</p>
+    <div class="banner" id="demo" hidden>Mode démo : cave, cotes et historique fictifs. Ouvre cette page depuis PLOC pour voir ta cave.</div>
+    <div class="banner warn" id="notice" hidden></div>
+    <div class="banner warn" id="staleBanner" hidden></div>
+    <div class="banner warn" id="currencyBanner" hidden></div>
+
+    <div class="card total">
+        <div class="label muted small">Valeur estimée des bouteilles en stock</div>
+        <div class="value" id="total">—</div>
+        <div class="sub" id="totalSub"></div>
+        <div class="split" id="split"></div>
+        <div class="legend">
+            <span><span class="dot" style="background:var(--idw)"></span>Cote iDealwine</span>
+            <span><span class="dot" style="background:var(--est)"></span>Prix estimé (fiche)</span>
+            <span><span class="dot" style="background:var(--achat)"></span>Prix d'achat</span>
+            <span><span class="dot" style="background:var(--none)"></span>Sans valeur</span>
+        </div>
+        <table class="seg" id="segTable"></table>
+    </div>
+
+    <h2>Cotes iDealwine</h2>
+    <div class="card">
+        <p class="small" id="importStatus" style="margin-top:0"></p>
+        <div class="actions">
+            <button id="importBtn">Importer l'export iDealwine</button>
+            <button class="secondary" id="helpBtn">Comment obtenir ce fichier ?</button>
+        </div>
+        <input type="file" id="fileInput" accept=".csv,text/csv,text/plain" hidden>
+        <details style="margin-top:10px">
+            <summary>Coller le contenu du fichier</summary>
+            <p class="small muted">Si le bouton n'ouvre pas tes fichiers sur ce téléphone, ouvre l'export dans un éditeur de texte, copie tout et colle-le ici.</p>
+            <textarea id="pasteArea" placeholder="Pays/Région;Appellation;Quantité;…"></textarea>
+            <div class="actions"><button class="secondary" id="pasteBtn">Importer le texte collé</button></div>
+        </details>
+        <div id="importReport"></div>
+        <details style="margin-top:6px" id="importsDetails">
+            <summary>Imports enregistrés</summary>
+            <ul class="list" id="importsList"></ul>
+        </details>
+    </div>
+
+    <h2>Hausses et baisses par bouteille</h2>
+    <p class="small muted" id="moversHint" style="margin-top:0"></p>
+    <div class="movers">
+        <div class="card"><h3 class="pos">▲ Top 5 des hausses</h3><ol class="top" id="topUp"></ol></div>
+        <div class="card"><h3 class="neg">▼ Top 5 des baisses</h3><ol class="top" id="topDown"></ol></div>
+    </div>
+    <div class="card" style="margin-top:8px">
+        <details id="moversDetails">
+            <summary>Détail des évolutions par bouteille</summary>
+            <div id="moversStats" class="small" style="margin-top:4px"></div>
+            <div class="sortbar" id="moversSort"></div>
+            <ul class="list" id="moversList"></ul>
+            <button class="secondary more" id="moversMore" hidden>Afficher plus</button>
+        </details>
+    </div>
+
+    <h2>Suivi des vins les plus chers</h2>
+    <div class="card">
+        <p class="small muted" id="topHint" style="margin-top:0"></p>
+        <ul class="list" id="topList"></ul>
+    </div>
+
+    <h2>Évolution de la valeur</h2>
+    <div class="card chart">
+        <div id="chart"></div>
+        <div class="legend">
+            <span><span class="dot" style="background:var(--accent)"></span>Valeur estimée</span>
+            <span><span class="dot" style="background:var(--cost)"></span>Coût d'achat du stock</span>
+        </div>
+        <details style="margin-top:10px">
+            <summary>Détail des chiffrages</summary>
+            <ul class="list" id="histList"></ul>
+            <div class="actions">
+                <button class="secondary" id="clearHist">Effacer l'historique</button>
+            </div>
+        </details>
+    </div>
+
+    <h2>Vins à compléter</h2>
+    <div class="card">
+        <div class="tabs" id="tabs"></div>
+        <p class="small muted" id="listHint"></p>
+        <ul class="list" id="list"></ul>
+        <button class="secondary more" id="more" hidden>Afficher plus</button>
+        <div class="actions"><button class="secondary" id="exportList">Liste des vins à saisir sur iDealwine (CSV)</button></div>
+    </div>
+
+    <h2 id="helpTitle">Obtenir l'export iDealwine</h2>
+    <div class="card small" id="help">
+        <p style="margin-top:0">La cote iDealwine n'est pas lue automatiquement : iDealwine n'a pas d'API publique et ses conditions d'utilisation interdisent l'extraction automatique de ses estimations. Tu passes par sa <b>cave virtuelle</b>, gratuite, qui sait exporter tes vins avec leur cote.</p>
+        <ol class="steps">
+            <li>Crée un compte sur <b>idealwine.com</b>, puis ouvre <b>Ma cave</b> depuis ton compte et crée une cave virtuelle.</li>
+            <li>Ajoute chaque vin par la recherche du site, avec <b>la bonne cuvée, le bon millésime et le bon format</b>. Une quantité de 1 suffit : l'app multiplie la cote par ton stock PLOC. Astuce : cherche sur un mot distinctif (« Pradel » plutôt que « Terrasse d'Elise »), la recherche est littérale.</li>
+            <li>Dans le champ <b>Commentaire</b> du vin, colle son code PLOC (par exemple <code>PLOC:0721ffe2-…</code>). Dans « Vins à compléter », touche un vin puis « Copier le code iDealwine ». Le bouton « Liste des vins à saisir » prépare la liste complète avec les codes.</li>
+            <li>Quand la cave est saisie, exporte-la en CSV depuis la page de ta cave virtuelle. Le fichier s'appelle par exemple <code>cave_virtuelle_12345_MaCave.csv</code>.</li>
+            <li>Ici, touche « Importer l'export iDealwine » et choisis le fichier. Indique la <b>date de valorisation</b> (par défaut aujourd'hui) : chaque import est conservé, ce qui permet de suivre l'évolution des cotes.</li>
+        </ol>
+        <p>Sans code PLOC dans le commentaire, l'app tente un rapprochement par nom et millésime. Elle ne le retient que s'il est sans ambiguïté et le signale « par nom » : vérifie ces lignes dans le compte rendu d'import.</p>
+        <p style="margin-bottom:0">Refais l'export quand tu veux une valorisation à jour (une fois par trimestre suffit en général). Les vins que tu ajoutes à PLOC sont à ajouter aussi dans la cave virtuelle.</p>
+    </div>
+
+    <h2>Méthode</h2>
+    <div class="card small">
+        <p style="margin-top:0">Pour chaque vin en stock, la valeur unitaire retenue est, dans l'ordre :</p>
+        <ol>
+            <li>la <b>cote iDealwine</b> du dernier import qui contient ce vin, avec sa date de valorisation ;</li>
+            <li>à défaut, le <b>prix estimé</b> saisi sur la fiche vin ;</li>
+            <li>à défaut, le <b>prix d'achat moyen</b> de ses commandes (moyenne pondérée par le nombre de bouteilles) ;</li>
+            <li>sinon 0, et le vin apparaît dans « Sans aucune valeur ».</li>
+        </ol>
+        <p>Hausses et baisses : valeur unitaire (cote iDealwine, sinon prix estimé) comparée au prix d'achat moyen, pour les vins qui ont les deux. Le prix d'achat saisi dans la cave virtuelle iDealwine n'est pas utilisé : seul celui de PLOC compte.</p>
+        <p>Vins les plus chers : les 20 % des vins cotés par iDealwine dont la cote unitaire est la plus élevée au dernier import, avec leur cote à chaque import.</p>
+        <p><b>Devise</b> : celle de la cave. Les achats saisis dans une autre devise ne sont pas convertis et sont exclus du prix d'achat moyen. Les cotes iDealwine sont en euros.</p>
+        <p style="margin-bottom:0">Un chiffrage est enregistré à chaque ouverture (un par jour, le dernier de la journée remplace le précédent). Historique et imports sont gardés dans le stockage de la mini-app, synchronisé avec la cave.</p>
+    </div>
+    <p class="small muted" id="footer"></p>
+
+<script>
+(() => {
+    const VERSION = "0.2.0";
+    const SLUG = "valeur-cave";
+    const HIST_KEY = SLUG + ".historique";
+    const IMPORTS_KEY = SLUG + ".imports";           // liste des imports, sans les cotes
+    const COTES_PREFIX = SLUG + ".cotes.";           // une clé par import : valeur-cave.cotes.AAAA-MM-JJ
+    const PAGE_SIZE = 30;
+    const STALE_DAYS = 180;
+
+    const SRC = {
+        idealwine: { label: "Cote iDealwine", short: "iDealwine", color: "var(--idw)" },
+        estime:    { label: "Prix estimé (fiche)", short: "prix estimé", color: "var(--est)" },
+        achat:     { label: "Prix d'achat", short: "prix d'achat", color: "var(--achat)" },
+        aucune:    { label: "Sans valeur", short: "sans valeur", color: "var(--none)" }
+    };
+    const SRC_KEYS = Object.keys(SRC);
+
+    const $ = id => document.getElementById(id);
+    let currency = "EUR";
+    const money = (n, d) => { try { return new Intl.NumberFormat("fr-FR", { style: "currency", currency, minimumFractionDigits: 0, maximumFractionDigits: d }).format(n || 0); }
+                             catch (e) { return (n || 0).toLocaleString("fr-FR", { maximumFractionDigits: d }) + " " + currency; } };
+    const eur = n => money(Math.round(n || 0), 0);
+    const eur2 = n => money(n, 2);
+    const signed = (n, f) => (n > 0 ? "+" : "") + f(n);
+    const pctTxt = r => r == null || !isFinite(r) ? "—" : (r > 0 ? "+" : "") + (Math.round(r * 1000) / 10).toLocaleString("fr-FR") + " %";
+    const share = (a, b) => b > 0 ? Math.round(100 * a / b) + " %" : "—";
+    const todayKey = () => new Date().toISOString().slice(0, 10);
+    const frDate = d => d ? new Date(d + "T12:00:00").toLocaleDateString("fr-FR") : "";
+    const norm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const label = w => `${w.name}${w.cuvee ? " · " + w.cuvee : ""} ${w.vintage || "NM"}`;
+    const isoCurrency = c => { const s = String(c || "").trim(); return s === "€" ? "EUR" : /^[A-Za-z]{3}$/.test(s) ? s.toUpperCase() : null; };
+
+    // Construction du DOM : les textes saisis par l'utilisateur (noms de vins, appellations, fichiers) passent par textContent.
+    function el(tag, cls, ...children) {
+        const e = document.createElement(tag);
+        if (cls) e.className = cls;
+        children.forEach(c => { if (c == null || c === false) return; e.append(c instanceof Node ? c : document.createTextNode(String(c))); });
+        return e;
+    }
+    const clear = node => { node.replaceChildren(); return node; };
+    const tone = n => n > 0 ? "pos" : n < 0 ? "neg" : "";
+
+    let isDemo = false;
+    let wines = [];       // vins en stock, enrichis
+    let byId = new Map();
+    let history = [];     // [{date, value, cost, bottles, idealwine, estime, achat, aucune, b_*}]
+    let imports = [];     // [{date, importedAt, file, lines, n, byName, noCote, unmatched, cotes}]
+    let foreignOrders = 0;
+    let tab = "sansIdw";
+    let shown = PAGE_SIZE;
+    let moversShown = PAGE_SIZE;
+    let openRow = null;
+    let moversSort = "pct";
+
+    // ---------- Dialogues (hors PLOC : message dans la page, pas de fenêtre du navigateur) ----------
+
+    function notice(text) { $("notice").textContent = text; $("notice").hidden = !text; if (text) $("notice").scrollIntoView({ behavior: "smooth", block: "center" }); }
+    async function ask(title, message, def) { return isDemo ? def : sdk.dialog.prompt({ title, message, defaultValue: def, placeholder: def }); }
+    async function confirmBox(title, message) { return isDemo ? true : sdk.dialog.confirm({ title, message }); }
+    async function alertBox(message) { if (isDemo) notice(message); else await sdk.dialog.alert(message); }
+    async function toast(text) { if (isDemo) notice(text); else await sdk.dialog.toast(text); }
+
+    async function busy(button, fn) {
+        button.disabled = true;
+        try { await fn(); } catch (e) { await alertBox("Une erreur est survenue : " + (e && e.message || e)); }
+        finally { button.disabled = false; }
+    }
+
+    // ---------- Chargement ----------
+
+    async function mapById(repo) {
+        const m = new Map();
+        (await repo.getAll()).toArray().forEach(x => m.set(x.id, x.name || ""));
+        return m;
+    }
+
+    async function loadFromPloc() {
+        // Première lecture seule : en cas de refus d'accès, une seule demande.
+        const list = (await sdk.cellar.wine.getAll()).toArray().filter(w => (w.bottles || 0) > 0);
+        const info = await sdk.cellar.getInfo().catch(() => null);
+        const orders = (await sdk.cellar.order.getAll()).toArray();
+        const own = isoCurrency(info && info.currency);
+        if (own) currency = own;
+        else {
+            const n = new Map();
+            orders.forEach(o => { const c = isoCurrency(o.currency); if (c) n.set(c, (n.get(c) || 0) + 1); });
+            const best = [...n.entries()].sort((a, b) => b[1] - a[1])[0];
+            if (best) currency = best[0];
+        }
+        const appellations = await mapById(sdk.cellar.appellation);
+        const colors = await mapById(sdk.cellar.color);
+        const formats = await mapById(sdk.cellar.bottleFormat);
+
+        // Prix d'achat moyen pondéré par vin, dans la devise de la cave.
+        const buys = new Map();
+        orders.forEach(o => {
+            if (!o.wineId || !(o.purchases > 0) || !(o.unitPrice > 0)) return;
+            const c = isoCurrency(o.currency);
+            if (c && c !== currency) { foreignOrders++; return; }
+            const b = buys.get(o.wineId) || { qty: 0, amount: 0 };
+            b.qty += o.purchases;
+            b.amount += o.purchases * o.unitPrice;
+            buys.set(o.wineId, b);
+        });
+
+        return list.map(w => {
+            const b = buys.get(w.id);
+            return {
+                id: w.id, model: w, name: w.name || "(sans nom)", cuvee: w.cuvee || "", vintage: w.vintage || null,
+                bottles: w.bottles || 0, appellation: appellations.get(w.appellationId) || "", color: colors.get(w.colorId) || "",
+                format: formats.get(w.bottleFormatId) || "",
+                estime: w.estimatePrice > 0 ? w.estimatePrice : 0,
+                achat: b ? b.amount / b.qty : 0
+            };
+        });
+    }
+
+    async function loadImports() {
+        const list = await sdk.storage.get(IMPORTS_KEY, []);
+        const out = [];
+        for (const imp of (Array.isArray(list) ? list : [])) {
+            const cotes = await sdk.storage.get(COTES_PREFIX + imp.date, null);
+            if (cotes && typeof cotes === "object") out.push(Object.assign({}, imp, { cotes }));
+        }
+        return out;
+    }
+
+    async function saveImports(changedDate, removed) {
+        if (isDemo) return;
+        const meta = imports.map(i => { const m = Object.assign({}, i); delete m.cotes; return m; });
+        if (removed) await sdk.storage.remove(COTES_PREFIX + changedDate);
+        else if (changedDate) await sdk.storage.set(COTES_PREFIX + changedDate, imports.find(i => i.date === changedDate).cotes);
+        await sdk.storage.set(IMPORTS_KEY, meta);
+    }
+
+    function demoData() {
+        const d = [
+            ["Château Léoville Las Cases", 2010, 6, "Saint-Julien", 0, 180],
+            ["Domaine de la Grange des Pères", 2016, 3, "IGP Pays d'Hérault", 0, 95],
+            ["Clos Rougeard Le Bourg", 2014, 2, "Saumur-Champigny", 0, 0],
+            ["Château d'Yquem", 2001, 1, "Sauternes", 650, 0],
+            ["Domaine Tempier La Tourtine", 2018, 6, "Bandol", 0, 48],
+            ["Jacques Selosse Initial", null, 2, "Champagne", 290, 140],
+            ["Château Musar", 2012, 4, "Bekaa Valley", 0, 0],
+            ["Guigal La Mouline", 2015, 2, "Côte-Rôtie", 0, 310],
+            ["Domaine Huet Le Haut-Lieu Moelleux", 2018, 3, "Vouvray", 38, 29],
+            ["Bodegas Vega Sicilia Único", 2011, 1, "Ribera del Duero", 380, 0],
+            ["Château Montrose", 2015, 3, "Saint-Estèphe", 0, 135],
+            ["Château Rieussec", 2007, 2, "Sauternes", 0, 54]
+        ];
+        return d.map((x, i) => ({ id: "demo" + i, model: null, name: x[0], cuvee: "", vintage: x[1], bottles: x[2],
+                                  appellation: x[3], color: "", format: "Bouteille", estime: x[4], achat: x[5] }));
+    }
+
+    function demoImports() {
+        const mk = (date, f) => ({ date, importedAt: date + "T10:00:00Z", file: "démo", lines: 6, n: 6, byName: 0, noCote: 0, unmatched: 0,
+            cotes: { demo0: Math.round(455 * f), demo1: Math.round(120 * f), demo4: Math.round(41 * f), demo7: 290,
+                     demo10: Math.round(126 * f), demo11: Math.round(44 * f) } });
+        const a = mk("2026-03-31", 0.94), b = mk("2026-06-30", 0.97), c = mk("2026-12-15", 1);
+        a.cotes.demo7 = 330; b.cotes.demo7 = 305;
+        return [a, b, c];
+    }
+
+    function demoHistory(current) {
+        const h = [];
+        const now = new Date();
+        for (let i = 11; i >= 1; i--) {
+            const d = new Date(now.getFullYear(), now.getMonth() - i, 15);
+            const f = 0.82 + 0.18 * (11 - i) / 11 + (i % 3 === 0 ? -0.02 : 0.01);
+            h.push(Object.assign({}, current, { date: d.toISOString().slice(0, 10),
+                value: Math.round(current.value * f), cost: Math.round(current.cost * (0.9 + 0.1 * (11 - i) / 11)) }));
+        }
+        return h;
+    }
+
+    // ---------- Cotes importées ----------
+
+    function sortedImports() { return imports.slice().sort((a, b) => a.date.localeCompare(b.date) || String(a.importedAt).localeCompare(String(b.importedAt))); }
+
+    function applyCotes() {
+        byId = new Map(wines.map(w => [w.id, w]));
+        wines.forEach(w => { w.idw = 0; w.idwDate = null; w.idwSeries = []; });
+        sortedImports().forEach(imp => {
+            Object.keys(imp.cotes).forEach(id => {
+                const w = byId.get(id);
+                if (!w) return;
+                w.idw = imp.cotes[id]; w.idwDate = imp.date;
+                w.idwSeries.push({ date: imp.date, cote: imp.cotes[id] });
+            });
+        });
+    }
+
+    // ---------- Calcul ----------
+
+    function source(w) { return w.idw > 0 ? "idealwine" : w.estime > 0 ? "estime" : w.achat > 0 ? "achat" : "aucune"; }
+    function unitValue(w) { return w.idw > 0 ? w.idw : w.estime > 0 ? w.estime : w.achat > 0 ? w.achat : 0; }
+    function marketValue(w) { return w.idw > 0 ? w.idw : w.estime > 0 ? w.estime : 0; }
+
+    function compute() {
+        const t = { value: 0, cost: 0, bottles: 0, wines: wines.length, seg: {}, gainBase: 0, gainValue: 0 };
+        SRC_KEYS.forEach(k => t.seg[k] = { value: 0, bottles: 0, wines: 0 });
+        wines.forEach(w => {
+            const s = t.seg[source(w)];
+            const v = unitValue(w) * w.bottles;
+            s.value += v; s.bottles += w.bottles; s.wines++;
+            if (w.achat > 0) t.cost += w.achat * w.bottles;
+            t.value += v; t.bottles += w.bottles;
+            if (marketValue(w) > 0 && w.achat > 0) { t.gainBase += w.achat * w.bottles; t.gainValue += marketValue(w) * w.bottles; }
+        });
+        return t;
+    }
+
+    function movers() {
+        return wines.filter(w => marketValue(w) > 0 && w.achat > 0).map(w => {
+            const v = marketValue(w);
+            return { w, src: source(w), achat: w.achat, value: v, delta: v - w.achat, pct: (v - w.achat) / w.achat,
+                     total: (v - w.achat) * w.bottles };
+        });
+    }
+
+    // ---------- Historique ----------
+
+    async function snapshot(t) {
+        const point = { date: todayKey(), value: Math.round(t.value), cost: Math.round(t.cost), bottles: t.bottles };
+        SRC_KEYS.forEach(k => { point[k] = Math.round(t.seg[k].value); point["b_" + k] = t.seg[k].bottles; });
+        history = history.filter(p => p.date !== point.date).concat([point]).sort((a, b) => a.date.localeCompare(b.date));
+        if (!isDemo) await sdk.storage.set(HIST_KEY, history);
+    }
+
+    // ---------- Lecture du fichier iDealwine ----------
+
+    function decode(buffer) {
+        // iDealwine exporte en Windows-1252 ; un fichier réenregistré peut être en UTF-8.
+        try { return new TextDecoder("utf-8", { fatal: true }).decode(buffer).replace(/^\uFEFF/, ""); }
+        catch (e) { return new TextDecoder("windows-1252").decode(buffer); }
+    }
+
+    function parseCsv(text) {
+        const first = text.split(/\r?\n/, 1)[0];
+        const sep = (first.match(/;/g) || []).length >= (first.match(/,/g) || []).length ? ";" : ",";
+        const rows = []; let row = [], cell = "", q = false;
+        for (let i = 0; i < text.length; i++) {
+            const c = text[i];
+            if (q) {
+                if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+                else cell += c;
+            } else if (c === '"') q = true;
+            else if (c === sep) { row.push(cell); cell = ""; }
+            else if (c === "\n" || c === "\r") {
+                if (c === "\r" && text[i + 1] === "\n") i++;
+                row.push(cell); cell = "";
+                if (row.some(x => x.trim() !== "")) rows.push(row);
+                row = [];
+            } else cell += c;
+        }
+        row.push(cell);
+        if (row.some(x => x.trim() !== "")) rows.push(row);
+        return rows;
+    }
+
+    function parseAmount(s) {
+        const t = String(s == null ? "" : s).replace(/[\s\u00a0\u202f€]/g, "");
+        if (!t) return null;
+        const n = parseFloat(t.includes(",") ? t.replace(/\./g, "").replace(",", ".") : t);
+        return isFinite(n) && n >= 0 ? n : null;
+    }
+
+    const STOP = new Set(["de", "du", "des", "la", "le", "les", "et", "en", "domaine", "chateau", "cuvee", "grand", "cru",
+                          "classe", "vin", "second", "1er", "2eme", "3eme", "4eme", "5eme", "anciennement", "famille", "aoc", "igp"]);
+    const tokens = s => new Set(norm(s).split(/[^a-z0-9]+/).filter(x => x.length > 1 && !STOP.has(x)));
+
+    // Rapprochement de secours, sans code PLOC : même millésime, mots significatifs en commun (2 au moins si possible), sans ex aequo.
+    function matchByName(name, vintage, used) {
+        const t = tokens(name);
+        if (!t.size) return null;
+        const scored = wines.filter(w => !used.has(w.id) && (w.vintage || 0) === (vintage || 0)).map(w => {
+            const u = tokens([w.name, w.cuvee, w.appellation].join(" "));
+            let inter = 0; u.forEach(x => { if (t.has(x)) inter++; });
+            const small = Math.max(1, Math.min(t.size, u.size));
+            return { w, score: inter / small, inter, need: Math.min(2, small) };
+        }).filter(s => s.inter >= s.need && s.score >= 0.75).sort((a, b) => b.score - a.score);
+        if (!scored.length) return null;
+        if (scored.length > 1 && scored[1].score >= scored[0].score - 0.1) return null;
+        return scored[0].w;
+    }
+
+    function analyse(text, fileName) {
+        const rows = parseCsv(text);
+        if (rows.length < 2) throw new Error("Fichier vide ou illisible.");
+        const head = rows[0].map(h => norm(h).trim());
+        const col = name => head.findIndex(h => h === name || h.startsWith(name));
+        const iName = col("nom du vin"), iVint = col("millesime"), iCote = col("cote"), iCom = col("commentaire");
+        if (iName < 0 || iCote < 0) throw new Error("Colonnes « Nom du vin » et « Cote » introuvables : ce n'est pas un export de cave virtuelle iDealwine.");
+        const res = { file: fileName, lines: 0, cotes: {}, byName: [], noCote: [], notInStock: [], unmatched: [] };
+        const used = new Set();
+        rows.slice(1).forEach(r => {
+            const name = (r[iName] || "").trim();
+            if (!name) return;
+            res.lines++;
+            const vintage = parseInt(r[iVint], 10) || null;
+            const cote = parseAmount(r[iCote]);   // la colonne Cote est le prix unitaire
+            const line = { name, vintage };
+            const m = iCom >= 0 ? String(r[iCom] || "").match(/PLOC:\s*([0-9a-z-]{8,})/i) : null;
+            let w, how = "code";
+            if (m) {
+                w = byId.get(m[1]);
+                if (!w) { res.notInStock.push(line); return; }
+            } else {
+                w = matchByName(name, vintage, used);
+                how = "nom";
+                if (!w) { res.unmatched.push(line); return; }
+            }
+            used.add(w.id);
+            if (!(cote > 0)) { res.noCote.push(line); return; }
+            res.cotes[w.id] = Math.round(cote * 100) / 100;
+            if (how === "nom") res.byName.push({ name, vintage, wine: label(w) });
+        });
+        return res;
+    }
+
+    function parseDate(s) {
+        const t = String(s || "").trim();
+        let m = t.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
+        const ok = iso => { const d = new Date(iso + "T12:00:00"); return !isNaN(d) && d.toISOString().slice(0, 10) === iso ? iso : null; };
+        if (m) return ok(`${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`);
+        m = t.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        return m ? ok(t) : null;
+    }
+
+    async function runImport(text, fileName) {
+        notice("");
+        let res;
+        try { res = analyse(text, fileName); } catch (e) { return alertBox(e.message); }
+        const n = Object.keys(res.cotes).length;
+        renderReport(res, null);
+        if (!n) return alertBox("Aucune cote n'a pu être rapprochée d'un vin en stock. Voir le compte rendu sous le bouton d'import.");
+        const today = new Date().toLocaleDateString("fr-FR");
+        const answer = await ask("Date de valorisation", "Date à laquelle ces cotes s'appliquent (JJ/MM/AAAA). Par défaut : aujourd'hui.", today);
+        if (answer == null) return;
+        const date = parseDate(answer || today);
+        if (!date) return alertBox("Date non reconnue : " + answer);
+        const same = imports.find(i => i.date === date);
+        const ok = await confirmBox("Enregistrer ces cotes ?",
+            `${res.lines} lignes lues · ${n} cotes rapprochées (${n - res.byName.length} par code PLOC, ${res.byName.length} par nom)`
+            + ` · ${res.noCote.length} sans cote chez iDealwine · ${res.unmatched.length + res.notInStock.length} non rapprochées.`
+            + `\nDate de valorisation : ${frDate(date)}.` + (same ? "\nL'import déjà enregistré à cette date sera remplacé." : ""));
+        if (!ok) return;
+        const imp = { date, importedAt: new Date().toISOString(), file: fileName, lines: res.lines, n, byName: res.byName.length,
+                      noCote: res.noCote.length, unmatched: res.unmatched.length + res.notInStock.length, cotes: res.cotes };
+        imports = imports.filter(i => i.date !== date).concat([imp]);
+        await saveImports(date, false);
+        applyCotes();
+        renderReport(res, date);
+        await toast(n + " cotes iDealwine enregistrées au " + frDate(date));
+        await renderAll(true);
+    }
+
+    function renderReport(res, date) {
+        const box = clear($("importReport"));
+        const nm = x => x.name + " " + (x.vintage || "NM");
+        box.append(el("h3", null, "Compte rendu d'import" + (date ? " du " + frDate(date) : " (non enregistré)")));
+        box.lastChild.style.marginTop = "12px";
+        box.append(el("p", "small", `${res.lines} lignes lues dans ${res.file}, ${Object.keys(res.cotes).length} cotes rapprochées d'un vin en stock.`));
+        const group = (title, arr, f, note, open) => {
+            if (!arr.length) return;
+            const d = el("details", null, el("summary", null, `${title} (${arr.length})`));
+            d.open = !!open;
+            if (note) d.append(el("p", "small muted", note));
+            const ul = el("ul", "report");
+            arr.slice(0, 40).forEach(x => ul.append(el("li", null, f(x))));
+            if (arr.length > 40) ul.append(el("li", null, `… et ${arr.length - 40} autres`));
+            d.append(ul);
+            box.append(d);
+        };
+        group("Rapprochées par nom, à vérifier", res.byName, x => nm(x) + " → " + x.wine, null, true);
+        group("Sans cote chez iDealwine", res.noCote, nm, "Valorisés au prix estimé, sinon au prix d'achat.");
+        group("Plus en stock dans PLOC", res.notInStock, nm);
+        group("Non rapprochées", res.unmatched, nm, "Ajoute le code PLOC dans le commentaire du vin sur iDealwine, puis refais l'export.", true);
+    }
+
+    async function onFile(e) {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const buf = await f.arrayBuffer();
+        e.target.value = "";
+        await runImport(decode(buf), f.name);
+    }
+
+    async function deleteImport(date) {
+        const ok = await confirmBox("Supprimer cet import ?", "Les cotes iDealwine du " + frDate(date) + " seront retirées.");
+        if (!ok) return;
+        imports = imports.filter(i => i.date !== date);
+        await saveImports(date, true);
+        applyCotes();
+        await renderAll(true);
+    }
+
+    // ---------- Rendu ----------
+
+    function renderTotals(t) {
+        $("summary").textContent = t.bottles + " bouteilles · " + t.wines + " vins en stock";
+        $("total").textContent = eur(t.value);
+        const gain = t.gainValue - t.gainBase;
+        const sub = clear($("totalSub"));
+        if (t.gainBase) sub.append("Plus-value latente sur les vins cotés ou estimés : ", el("span", tone(gain), `${signed(gain, eur)} (${pctTxt(gain / t.gainBase)})`));
+        else sub.append("Aucun vin n'a à la fois une cote (ou un prix estimé) et un prix d'achat.");
+        const split = clear($("split"));
+        SRC_KEYS.forEach(k => { if (!t.value) return; const s = el("span"); s.style.width = (100 * t.seg[k].value / t.value) + "%"; s.style.background = SRC[k].color; s.title = SRC[k].label; split.append(s); });
+
+        const last = sortedImports().slice(-1)[0];
+        const table = clear($("segTable"));
+        const tr = (cells, cls) => { const r = el("tr", cls); cells.forEach(c => r.append(c instanceof Node ? c : el("td", null, c))); return r; };
+        const head = el("tr"); ["Source", "Valeur", "Part", "Btl", "Vins"].forEach(h => head.append(el("th", null, h)));
+        table.append(head);
+        SRC_KEYS.forEach(k => {
+            const s = t.seg[k];
+            const dot = el("span", "dot"); dot.style.background = SRC[k].color;
+            const first = el("td", null, dot, SRC[k].label, k === "idealwine" && last ? el("div", "muted small", "dernier import au " + frDate(last.date)) : null);
+            table.append(tr([first, eur(s.value), share(s.value, t.value), s.bottles, s.wines]));
+        });
+        table.append(tr(["Total", eur(t.value), "100 %", t.bottles, t.wines], "tot"));
+
+        const age = last ? (Date.now() - new Date(last.date + "T12:00:00").getTime()) / 86400000 : 0;
+        $("staleBanner").hidden = !(age > STALE_DAYS);
+        if (age > STALE_DAYS) $("staleBanner").textContent = `Les cotes iDealwine datent du ${frDate(last.date)}, il y a plus de 6 mois. Refais un export pour une valorisation à jour.`;
+        const cur = [];
+        if (currency !== "EUR" && imports.length) cur.push(`La cave est en ${currency} et les cotes iDealwine en euros : elles ne sont pas converties.`);
+        if (foreignOrders) cur.push(`${foreignOrders} achat${foreignOrders > 1 ? "s" : ""} dans une autre devise que ${currency}, exclu${foreignOrders > 1 ? "s" : ""} du prix d'achat moyen.`);
+        $("currencyBanner").hidden = !cur.length;
+        $("currencyBanner").textContent = cur.join(" ");
+    }
+
+    function renderImports() {
+        const s = sortedImports();
+        const last = s.slice(-1)[0];
+        const st = clear($("importStatus"));
+        if (last) st.append("Dernier import : cotes au ", el("b", null, frDate(last.date)), `, ${Object.keys(last.cotes).length} vins cotés. ${s.length} import${s.length > 1 ? "s" : ""} enregistré${s.length > 1 ? "s" : ""}.`);
+        else st.append("Aucune cote iDealwine importée. La valeur repose sur les prix estimés et les prix d'achat.");
+        $("importsDetails").hidden = !s.length;
+        const ul = clear($("importsList"));
+        s.slice().reverse().forEach(i => {
+            const del = el("button", "secondary", "Supprimer");
+            del.addEventListener("click", () => busy(del, () => deleteImport(i.date)));
+            ul.append(el("li", null, el("div", "line",
+                el("div", "main", el("div", "name", "Cotes au " + frDate(i.date)),
+                    el("div", "meta", `${Object.keys(i.cotes).length} cotes · ${i.lines} lignes · importé le ${new Date(i.importedAt).toLocaleDateString("fr-FR")}${i.file ? " · " + i.file : ""}`)),
+                del)));
+        });
+    }
+
+    function moverItem(x, withPct) {
+        const li = el("li");
+        if (withPct) li.append(el("span", "pct " + tone(x.delta), pctTxt(x.pct)));
+        li.append(label(x.w), el("div", "meta num", `${eur2(x.achat)} → ${eur2(x.value)} (${signed(x.delta, eur2)}) · ${SRC[x.src].short}${x.w.bottles > 1 ? " · " + x.w.bottles + " btl" : ""}`));
+        return li;
+    }
+
+    const SORTS = {
+        pct: { label: "Écart %", f: (a, b) => b.pct - a.pct },
+        pctAsc: { label: "Écart % croissant", f: (a, b) => a.pct - b.pct },
+        total: { label: "Écart × stock", f: (a, b) => b.total - a.total },
+        value: { label: "Valeur/btl", f: (a, b) => b.value - a.value },
+        name: { label: "Nom", f: (a, b) => label(a.w).localeCompare(label(b.w)) }
+    };
+
+    function renderMovers() {
+        const m = movers();
+        $("moversHint").textContent = m.length
+            ? `Valeur par bouteille (cote iDealwine, sinon prix estimé) comparée au prix d'achat moyen, sur les ${m.length} vins qui ont les deux.`
+            : "Il faut des vins qui ont à la fois une cote (ou un prix estimé) et un prix d'achat.";
+        const up = m.filter(x => x.delta > 0).sort((a, b) => b.pct - a.pct).slice(0, 5);
+        const down = m.filter(x => x.delta < 0).sort((a, b) => a.pct - b.pct).slice(0, 5);
+        const fill = (id, arr, empty) => { const ol = clear($(id)); if (arr.length) arr.forEach(x => ol.append(moverItem(x, true))); else ol.append(el("li", "muted", empty)); };
+        fill("topUp", up, "Aucune hausse.");
+        fill("topDown", down, "Aucune baisse.");
+
+        const stats = clear($("moversStats")), sortbar = clear($("moversSort")), ul = clear($("moversList"));
+        $("moversMore").hidden = true;
+        if (!m.length) return;
+        const pcts = m.map(x => x.pct).sort((a, b) => a - b);
+        const med = pcts.length % 2 ? pcts[(pcts.length - 1) / 2] : (pcts[pcts.length / 2 - 1] + pcts[pcts.length / 2]) / 2;
+        const sums = a => ({ b: a.reduce((s, x) => s + x.achat * x.w.bottles, 0), v: a.reduce((s, x) => s + x.value * x.w.bottles, 0) });
+        const all = sums(m);
+        const nUp = m.filter(x => x.delta > 0).length, nDown = m.filter(x => x.delta < 0).length;
+        const list = el("ul"); list.style.margin = "0"; list.style.paddingLeft = "18px";
+        list.append(el("li", null, `${m.length} vins comparés : ${nUp} en hausse, ${nDown} en baisse, ${m.length - nUp - nDown} stables.`));
+        list.append(el("li", null, `Écart médian par bouteille : ${pctTxt(med)}. Écart pondéré par le stock : ${pctTxt((all.v - all.b) / all.b)} (${signed(all.v - all.b, eur)} sur ${eur(all.b)} d'achat).`));
+        ["idealwine", "estime"].forEach(k => { const a = m.filter(x => x.src === k); if (!a.length) return; const s = sums(a);
+            list.append(el("li", null, `${SRC[k].label} : ${a.length} vins, ${pctTxt((s.v - s.b) / s.b)} (${signed(s.v - s.b, eur)} sur ${eur(s.b)}).`)); });
+        stats.append(list);
+        Object.keys(SORTS).forEach(k => {
+            const b = el("button", "secondary" + (k === moversSort ? " active" : ""), SORTS[k].label);
+            b.addEventListener("click", () => { moversSort = k; moversShown = PAGE_SIZE; renderMovers(); });
+            sortbar.append(b);
+        });
+        const rows = m.slice().sort(SORTS[moversSort].f);
+        rows.slice(0, moversShown).forEach(x => {
+            const li = moverItem(x, true);
+            li.querySelector(".meta").textContent += ` · ${signed(x.total, eur)} sur le stock`;
+            ul.append(li);
+        });
+        $("moversMore").hidden = rows.length <= moversShown;
+    }
+
+    function spark(series) {
+        const ns = "http://www.w3.org/2000/svg";
+        const W = 70, H = 22, P = 3;
+        const v = series.map(p => p.cote), t = series.map(p => new Date(p.date + "T12:00:00").getTime());
+        const vMin = Math.min(...v), vMax = Math.max(...v), tMin = t[0], tMax = t[t.length - 1];
+        const x = i => P + (tMax === tMin ? 0 : (t[i] - tMin) / (tMax - tMin)) * (W - 2 * P);
+        const y = i => vMax === vMin ? H / 2 : P + (1 - (v[i] - vMin) / (vMax - vMin)) * (H - 2 * P);
+        const svg = document.createElementNS(ns, "svg");
+        svg.setAttribute("class", "spark"); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+        const path = document.createElementNS(ns, "path");
+        path.setAttribute("d", v.map((_, i) => (i ? "L" : "M") + x(i).toFixed(1) + "," + y(i).toFixed(1)).join(" "));
+        const dot = document.createElementNS(ns, "circle");
+        dot.setAttribute("cx", x(v.length - 1)); dot.setAttribute("cy", y(v.length - 1)); dot.setAttribute("r", 2);
+        svg.append(path, dot);
+        return svg;
+    }
+
+    function renderTop() {
+        const s = sortedImports();
+        const last = s.slice(-1)[0];
+        const ul = clear($("topList"));
+        const cand = last ? wines.filter(w => last.cotes[w.id] > 0).sort((a, b) => last.cotes[b.id] - last.cotes[a.id]) : [];
+        const n = Math.ceil(cand.length * 0.2);
+        if (!n) { $("topHint").textContent = "Disponible après un premier import de cotes iDealwine."; return; }
+        const top = cand.slice(0, n);
+        $("topHint").textContent = `Les ${n} vins (20 % des ${cand.length} cotés au ${frDate(last.date)}) dont la cote unitaire est la plus élevée, à partir de ${eur2(last.cotes[top[top.length - 1].id])}.`
+            + (s.length < 2 ? " Leur évolution apparaîtra au prochain import." : "");
+        top.forEach(w => {
+            const series = w.idwSeries;
+            const first = series[0], lastCote = series[series.length - 1].cote;
+            const evo = series.length > 1 ? (lastCote - first.cote) / first.cote : null;
+            const hist = series.slice(-4).map(p => `${frDate(p.date)} ${eur2(p.cote)}`).join(" · ");
+            const right = el("div", "right",
+                el("div", "amount num", eur2(lastCote)),
+                evo == null ? null : el("div", "small " + tone(evo), pctTxt(evo)),
+                evo == null ? null : el("div", "small muted", "depuis le " + new Date(first.date + "T12:00:00").toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", year: "2-digit" })));
+            ul.append(el("li", null, el("div", "line",
+                el("div", "main", el("div", "name", label(w), w.bottles > 1 ? el("span", "muted", " × " + w.bottles) : null),
+                    el("div", "meta num", hist + (w.achat > 0 ? ` · achat ${eur2(w.achat)}` : ""))),
+                series.length > 1 ? spark(series) : null,
+                right)));
+        });
+    }
+
+    function niceStep(range) {
+        const raw = range / 4;
+        const p = Math.pow(10, Math.floor(Math.log10(raw || 1)));
+        return [1, 2, 2.5, 5, 10].map(m => m * p).find(s => s >= raw) || p * 10;
+    }
+
+    function renderChart() {
+        // Le graphique ne contient que des nombres et des dates : pas de texte saisi par l'utilisateur.
+        const pts = history;
+        const W = 340, H = 180, L = 46, R = 10, T = 10, B = 26;
+        if (!pts.length) { $("chart").textContent = "Pas encore de chiffrage."; return; }
+        const times = pts.map(p => new Date(p.date + "T12:00:00").getTime());
+        const tMin = Math.min(...times), tMax = Math.max(...times);
+        const vals = pts.flatMap(p => [p.value, p.cost || 0]);
+        let vMin = Math.min(...vals), vMax = Math.max(...vals);
+        if (vMax === vMin) { vMin = vMin * 0.9; vMax = vMax * 1.1 || 1; }
+        const step = niceStep(vMax - vMin);
+        vMin = Math.floor(vMin / step) * step; vMax = Math.ceil(vMax / step) * step;
+        const x = t => tMax === tMin ? L + (W - L - R) / 2 : L + (t - tMin) / (tMax - tMin) * (W - L - R);
+        const y = v => T + (1 - (v - vMin) / (vMax - vMin)) * (H - T - B);
+        const fmtK = v => v >= 10000 ? Math.round(v / 1000) + " k" : Math.round(v).toLocaleString("fr-FR");
+
+        let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Évolution de la valeur de la cave">`;
+        for (let v = vMin; v <= vMax + step / 2; v += step) {
+            s += `<line class="axis" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 4}" y="${y(v) + 3}" text-anchor="end">${fmtK(v)}</text>`;
+        }
+        const labels = pts.length <= 6 ? pts.map((p, i) => i) : [0, Math.floor((pts.length - 1) / 2), pts.length - 1];
+        labels.forEach(i => {
+            const d = new Date(pts[i].date + "T12:00:00");
+            s += `<text x="${x(times[i])}" y="${H - 8}" text-anchor="middle">${d.toLocaleDateString("fr-FR", { day: "2-digit", month: "short", year: "2-digit" })}</text>`;
+        });
+        const path = key => pts.map((p, i) => (i ? "L" : "M") + x(times[i]).toFixed(1) + "," + y(p[key] || 0).toFixed(1)).join(" ");
+        if (pts.length > 1) s += `<path class="l-cost" d="${path("cost")}"/><path class="l-value" d="${path("value")}"/>`;
+        pts.forEach((p, i) => { s += `<circle class="p-value" cx="${x(times[i])}" cy="${y(p.value)}" r="${pts.length > 1 ? 2.5 : 4}"></circle>`; });
+        s += "</svg>";
+        if (pts.length === 1) s += '<p class="small muted">Premier chiffrage enregistré. La courbe se construira à chaque ouverture, un point par jour.</p>';
+        $("chart").innerHTML = s;
+
+        // Les points de la v0.1 n'ont pas de part iDealwine ; leur « cote » était le prix estimé.
+        const part = (p, k) => p[k] != null ? eur(p[k]) : (k === "estime" && p.cote != null ? eur(p.cote) : "—");
+        const ul = clear($("histList"));
+        pts.slice().reverse().slice(0, 60).forEach((p, i, a) => {
+            const prev = a[i + 1];
+            const delta = prev ? p.value - prev.value : null;
+            ul.append(el("li", null, el("div", "line",
+                el("div", "main", el("div", "name", frDate(p.date)),
+                    el("div", "meta num", `iDealwine ${part(p, "idealwine")} · estimé ${part(p, "estime")} · achat ${part(p, "achat")} · coût ${eur(p.cost)} · ${p.bottles} btl`)),
+                el("div", "right", el("div", "amount num", eur(p.value)), delta == null ? null : el("div", "small " + tone(delta), signed(delta, eur))))));
+        });
+    }
+
+    const byStake = (a, b) => unitValue(b) * b.bottles - unitValue(a) * a.bottles || b.bottles - a.bottles;
+    const TABS = {
+        sansIdw: { label: "Sans cote iDealwine", hint: "Vins sans cote iDealwine, par enjeu décroissant (bouteilles × valeur retenue). Touche un vin pour copier le code à mettre en commentaire sur iDealwine.",
+                   filter: w => !(w.idw > 0), sort: byStake },
+        aucune: { label: "Sans aucune valeur", hint: "Ni cote, ni prix estimé, ni prix d'achat : ces bouteilles comptent pour 0.",
+                  filter: w => source(w) === "aucune", sort: (a, b) => b.bottles - a.bottles },
+        sansAchat: { label: "Sans prix d'achat", hint: "Vins sans commande d'achat avec prix unitaire : ils n'entrent pas dans les hausses et baisses. Ouvre la fiche pour saisir l'achat.",
+                     filter: w => !(w.achat > 0), sort: byStake },
+        tous: { label: "Tous", hint: "Tous les vins en stock, par valeur décroissante.", filter: () => true, sort: byStake }
+    };
+
+    function renderTabs() {
+        const box = clear($("tabs"));
+        Object.keys(TABS).forEach(k => {
+            const b = el("button", "tab" + (k === tab ? " active" : ""), `${TABS[k].label} (${wines.filter(TABS[k].filter).length})`);
+            b.addEventListener("click", () => { tab = k; shown = PAGE_SIZE; openRow = null; renderList(); });
+            box.append(b);
+        });
+    }
+
+    function srcText(w) {
+        const s = source(w);
+        return s === "idealwine" ? "cote iDealwine au " + frDate(w.idwDate) : SRC[s].short;
+    }
+
+    function renderList() {
+        renderTabs();
+        const conf = TABS[tab];
+        const rows = wines.filter(conf.filter).sort(conf.sort);
+        let hint = rows.length ? conf.hint : "Rien à compléter ici. 👍";
+        if (tab === "sansIdw" && rows.length) {
+            const stake = rows.reduce((a, w) => a + unitValue(w) * w.bottles, 0);
+            let acc = 0, n = 0;
+            while (stake > 0 && n < rows.length && acc < 0.8 * stake) { acc += unitValue(rows[n]) * rows[n].bottles; n++; }
+            if (n) hint += ` Les ${n} premiers représentent 80 % de la valeur encore sans cote (${eur(acc)}).`;
+        }
+        $("listHint").textContent = hint;
+        const ul = clear($("list"));
+        rows.slice(0, shown).forEach(w => {
+            const m = source(w);
+            const where = [w.appellation || w.color, w.bottles + " btl", w.format && !/^bouteille/i.test(w.format) ? w.format : null].filter(Boolean).join(" · ");
+            const row = el("button", "row",
+                el("div", "bar " + m),
+                el("div", "main", el("div", "name", label(w)),
+                    el("div", "meta", `${where} · iDealwine ${w.idw > 0 ? eur2(w.idw) : "—"} · estimé ${w.estime > 0 ? eur2(w.estime) : "—"} · achat ${w.achat > 0 ? eur2(w.achat) : "—"}`),
+                    el("span", "tag " + m, srcText(w))),
+                el("div", "right", el("div", "amount num", eur(unitValue(w) * w.bottles)), el("div", "muted small", unitValue(w) ? eur2(unitValue(w)) + "/btl" : "")));
+            row.addEventListener("click", () => { openRow = openRow === w.id ? null : w.id; renderList(); });
+            const li = el("li", null, row);
+            if (openRow === w.id) {
+                const act = el("div", "rowActions");
+                const btn = (text, cls, fn) => { const b = el("button", cls, text); b.addEventListener("click", () => busy(b, fn)); act.append(b); };
+                btn("📋 Copier le code iDealwine", "secondary", () => copyCode(w));
+                btn("🔎 Chercher sur le web", "secondary", () => searchCote(w));
+                btn("Saisir le prix estimé", "", () => setEstimate(w));
+                if (!isDemo) btn("Fiche", "secondary", () => sdk.ui.openWine({ id: w.id }));
+                li.append(act);
+            }
+            ul.append(li);
+        });
+        $("more").hidden = rows.length <= shown;
+    }
+
+    async function renderAll(save) {
+        const t = compute();
+        if (save) await snapshot(t);
+        renderTotals(t);
+        renderImports();
+        renderMovers();
+        renderTop();
+        renderChart();
+        renderList();
+    }
+
+    // ---------- Actions ----------
+
+    async function copyCode(w) {
+        const code = "PLOC:" + w.id;
+        if (isDemo) return notice("Code à coller dans le commentaire du vin sur iDealwine : " + code);
+        try { await sdk.clipboard.copy(code); await sdk.dialog.toast("Code copié : à coller dans le commentaire du vin sur iDealwine"); }
+        catch (e) { await sdk.dialog.alert("Code à coller dans le commentaire du vin sur iDealwine :\n" + code); }
+    }
+
+    async function searchCote(w) {
+        const q = ["site:idealwine.com", "cote", w.name, w.cuvee, w.vintage || ""].filter(Boolean).join(" ");
+        const url = "https://www.google.com/search?q=" + encodeURIComponent(q);
+        if (isDemo) return notice("Dans PLOC, ce bouton ouvre dans le navigateur la recherche : " + q);
+        await sdk.ui.openUrl({ url });
+    }
+
+    async function exportList() {
+        const rows = wines.filter(w => !(w.idw > 0)).sort(byStake);
+        if (!rows.length) return alertBox("Tous les vins en stock ont une cote iDealwine.");
+        const q = s => '"' + String(s == null ? "" : s).replace(/"/g, '""') + '"';
+        const num = n => n > 0 ? String(Math.round(n * 100) / 100).replace(".", ",") : "";
+        const lines = [["Nom", "Cuvée", "Millésime", "Format", "Appellation", "Couleur", "Bouteilles", "Prix estimé", "Prix d'achat moyen", "Commentaire iDealwine"].map(q).join(";")]
+            .concat(rows.map(w => [w.name, w.cuvee, w.vintage || "NM", w.format || "Bouteille", w.appellation, w.color, w.bottles,
+                                   num(w.estime), num(w.achat), "PLOC:" + w.id].map(q).join(";")));
+        const text = "\uFEFF" + lines.join("\r\n");
+        const name = "vins-a-saisir-idealwine.csv";
+        if (isDemo) return notice(`Dans PLOC, ce bouton crée ${name} (${rows.length} vins avec leur code) et ouvre le partage.`);
+        const f = await sdk.files.writeText(name, text);
+        if (!f) return alertBox("Impossible de créer le fichier.");
+        await sdk.ui.share({ paths: [f.path] });
+    }
+
+    async function setEstimate(w) {
+        const l = label(w);
+        const answer = await ask("Prix estimé par bouteille", l + "\nMontant en " + currency + " (0 pour effacer)", w.estime ? String(w.estime) : "");
+        if (answer == null) return;
+        const v = parseAmount(answer);
+        if (v == null) return alertBox("Montant non reconnu : " + answer);
+        if (isDemo) return notice("Dans PLOC, ce bouton enregistre le prix estimé sur la fiche du vin, après confirmation.");
+        const ok = await sdk.dialog.confirm({ title: "Modifier la fiche vin ?",
+            message: `Le prix estimé de « ${l} » passera de ${w.estime ? eur2(w.estime) : "vide"} à ${v ? eur2(v) : "vide"}.`
+                   + (w.idw > 0 ? "\nCe vin reste valorisé à sa cote iDealwine, prioritaire." : "") });
+        if (!ok) return;
+        w.model.estimatePrice = v;
+        await w.model.save();
+        w.estime = v;
+        await sdk.dialog.toast("Prix estimé enregistré");
+        await renderAll(true);
+    }
+
+    async function clearHistory() {
+        if (isDemo) { history = []; return renderAll(true); }
+        const ok = await sdk.dialog.confirm({ title: "Effacer l'historique ?", message: history.length + " chiffrages seront supprimés. Le chiffrage du jour sera recréé. Les imports de cotes sont conservés." });
+        if (!ok) return;
+        history = [];
+        await sdk.storage.remove(HIST_KEY);
+        await renderAll(true);
+    }
+
+    // ---------- Démarrage ----------
+
+    async function init() {
+        $("more").addEventListener("click", () => { shown += PAGE_SIZE; renderList(); });
+        $("moversMore").addEventListener("click", () => { moversShown += PAGE_SIZE; renderMovers(); });
+        $("clearHist").addEventListener("click", () => busy($("clearHist"), clearHistory));
+        $("importBtn").addEventListener("click", () => $("fileInput").click());
+        $("fileInput").addEventListener("change", e => busy($("importBtn"), () => onFile(e)));
+        $("pasteBtn").addEventListener("click", () => {
+            const t = $("pasteArea").value;
+            if (t.trim()) busy($("pasteBtn"), async () => { await runImport(t, "texte collé"); $("pasteArea").value = ""; });
+        });
+        $("helpBtn").addEventListener("click", () => $("helpTitle").scrollIntoView({ behavior: "smooth" }));
+        $("exportList").addEventListener("click", () => busy($("exportList"), exportList));
+
+        if (typeof sdk === "undefined") {
+            isDemo = true;
+            $("demo").hidden = false;
+            wines = demoData();
+            imports = demoImports();
+            applyCotes();
+            const t = compute();
+            const p = { value: t.value, cost: t.cost, bottles: t.bottles };
+            SRC_KEYS.forEach(k => p[k] = Math.round(t.seg[k].value));
+            history = demoHistory(p);
+        } else {
+            wines = await loadFromPloc();
+            const h = await sdk.storage.get(HIST_KEY, []);
+            history = Array.isArray(h) ? h : [];
+            imports = await loadImports();
+            applyCotes();
+        }
+        if (!wines.length) { $("summary").textContent = "Aucune bouteille en stock. Ajoute des vins dans PLOC pour voir la valeur de ta cave."; return; }
+        await renderAll(true);
+        $("footer").textContent = "Version " + VERSION + " · montants en " + currency + ", sans conversion de devise.";
+    }
+
+    init().catch(error => {
+        if (error && error.code === "PERMISSION_DENIED") return sdk.ui.closeWindow();
+        $("summary").textContent = "Une erreur est survenue : " + (error && error.message ? error.message : error);
+    });
+})();
+</script>
+</body>
+</html>
